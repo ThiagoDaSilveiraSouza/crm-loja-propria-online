@@ -56,7 +56,19 @@ h1{font-size:clamp(22px,4.5vw,30px);margin:0;letter-spacing:-.025em;line-height:
 .btn-wa{background:#22c55e;color:#06280f;border-color:transparent}
 .btn-wa:hover{box-shadow:0 14px 28px -12px rgba(34,197,94,.65)}
 
-/* Login / setup */
+/* Gate de autenticação: única coisa visível antes do login */
+.gate{min-height:100dvh;display:grid;place-items:center;padding:24px 16px;background:radial-gradient(900px 500px at 20% -10%,#e6e4ff,transparent),radial-gradient(700px 420px at 110% 110%,#e0f2fe,transparent),var(--bg)}
+.gate-card{width:min(420px,100%);background:var(--surface);border:1px solid var(--line);border-radius:26px;padding:34px 28px;box-shadow:var(--shadow-hover);text-align:center;animation:rise .45s both}
+.gate-card .logo-mark{width:56px;height:56px;border-radius:17px;font-size:25px;margin:0 auto 16px}
+.gate-card h1{font-size:24px}
+.gate-card p{color:var(--muted);line-height:1.6;font-size:14.5px;margin:10px 0 0}
+.gate-card .btn-primary{width:100%;padding:14px;margin-top:24px;font-size:15px}
+.gate-note{font-size:12.5px!important;margin-top:16px!important}
+.gate-error{background:var(--danger-soft);color:var(--danger);border-radius:13px;padding:11px 13px;font-size:13.5px;line-height:1.5;margin-top:16px;text-align:left}
+.gate-status{color:var(--muted);font-size:13px;margin-top:14px;min-height:18px}
+.logout-btn{width:100%;margin-top:10px}
+.topbar .logout-btn{width:auto;margin:0 0 0 8px;padding:9px 12px;min-height:38px}
+/* Login / setup legado */
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:26px 22px;box-shadow:var(--shadow);max-width:560px;margin:26px auto 0}
 .panel h2{margin:0 0 8px;font-size:21px;letter-spacing:-.02em}
 .panel p{color:var(--muted);line-height:1.6;font-size:14.5px}
@@ -149,26 +161,37 @@ textarea:focus,input[type="date"]:focus{border-color:var(--accent);box-shadow:0 
 </style>
 </head>
 <body>
-<div class="shell">
+<section id="gate" class="gate" aria-label="Acesso ao CRM">
+  <div class="gate-card">
+    <div class="logo-mark" aria-hidden="true">⌂</div>
+    <h1>CRM Loja Própria Online</h1>
+    <p>Área privada de contatos. Entre com a conta Google dona da planilha para carregar a fila.</p>
+    <div id="gateError" class="gate-error hidden" role="alert"></div>
+    <button class="btn btn-primary" id="loginBtn">Entrar com Google</button>
+    <div id="gateStatus" class="gate-status" aria-live="polite"></div>
+    <p class="gate-note">A planilha é privada: sem login autorizado, nenhum lead é carregado ou exibido.</p>
+  </div>
+</section>
+<div class="shell hidden" id="shell">
   <aside class="sidebar">
     <div class="logo"><span class="logo-mark">⌂</span><span>Loja Própria<br>Online</span></div>
     <nav class="nav" aria-label="CRM">
       <a href="#" class="active">▦&nbsp; Fila do dia</a>
       <a href="#" id="navSheet" target="_blank" rel="noopener">◎&nbsp; Planilha de leads</a>
-      <a href="#" id="navDemo">◐&nbsp; Demonstração</a>
     </nav>
     <div class="side-foot">
       <b>Teste de janeiro</b>
       20 contatos → meta 5 conversas e 1 consultoria paga.
       <div class="progress"><i id="sideProgress"></i></div>
-      <div style="margin-top:8px" id="sideProgressText">Entre para ver o andamento</div>
+      <div style="margin-top:8px" id="sideProgressText">Carregando andamento…</div>
     </div>
+    <button class="btn logout-btn" id="logoutBtn">Sair</button>
   </aside>
 
   <main>
     <div class="topbar">
       <div class="logo"><span class="logo-mark">⌂</span>Loja Própria Online</div>
-      <div class="avatar" aria-hidden="true">T</div>
+      <div class="avatar" aria-hidden="true">T</div><button class="btn logout-btn" id="logoutBtnMobile">Sair</button>
     </div>
 
     <div class="head-row">
@@ -178,31 +201,7 @@ textarea:focus,input[type="date"]:focus{border-color:var(--accent);box-shadow:0 
       </div>
     </div>
 
-    <section id="setup" class="panel hidden">
-      <h2>Falta um passo para ativar o login</h2>
-      <p>A planilha privada já existe e a tela está pronta. Para o login com sua conta Google funcionar, é preciso criar um <b>OAuth Client ID</b> no seu Google Cloud (ele é público, não é senha) e colar em <code>config.js</code>.</p>
-      <ol>
-        <li>Abra <b>console.cloud.google.com</b> com sua conta e crie/escolha um projeto.</li>
-        <li>Ative a <b>Google Sheets API</b>.</li>
-        <li>Em <b>APIs e serviços → Credenciais</b>, crie <b>ID do cliente OAuth → Aplicativo da Web</b>.</li>
-        <li>Em <b>Origens JavaScript autorizadas</b>, adicione a origem desta página (ex.: <code>https://thiagodasilveirasouza.github.io</code>).</li>
-        <li>Cole o Client ID gerado em <code>config.js</code> e publique de novo. Não envie nenhum segredo pelo chat.</li>
-      </ol>
-      <div class="row"><button class="btn btn-primary" id="demoBtn">Ver a tela em modo demonstração</button></div>
-      <p>A demonstração usa negócios fictícios e não grava nada.</p>
-    </section>
-
-    <section id="loginBox" class="panel hidden">
-      <h2>Entrar no CRM</h2>
-      <p>Entre com a conta Google dona da planilha. Só quem tem acesso à planilha consegue ver e alterar os leads.</p>
-      <div class="row">
-        <button class="btn btn-primary" id="loginBtn">Entrar com Google</button>
-        <button class="btn" id="demoBtn2">Demonstração</button>
-      </div>
-      <p><a id="sheetLink" class="sheet-link" href="#" target="_blank" rel="noopener">Abrir a planilha no Google Sheets</a></p>
-    </section>
-
-    <section id="app" class="hidden">
+    <section id="app">
       <div class="kpis" id="stats" aria-label="Indicadores"></div>
       <div class="filters">
         <div class="field"><input id="q" type="search" placeholder="Buscar negócio ou cidade…" aria-label="Buscar"></div>
@@ -364,7 +363,7 @@ document.addEventListener("keydown",e=>{ if(e.key==="Escape" && !$("#drawer").hi
 async function sheetsFetch(path, opts={}){
   const r=await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${CFG.SPREADSHEET_ID}${path}`,{
     ...opts, headers:{Authorization:`Bearer ${token}`,"Content-Type":"application/json",...(opts.headers||{})}});
-  if(!r.ok) throw new Error("Sheets respondeu "+r.status);
+  if(!r.ok){ const e=new Error("Sheets respondeu "+r.status); e.status=r.status; throw e; }
   return r.json();
 }
 async function updateCells(range, values){
@@ -416,39 +415,99 @@ function demoData(){
     mk("2027-01-04","Burger Modelo","Petrópolis/RJ",7,"Vitrine só no Instagram, sem cardápio próprio","aguardando_aprovacao_thiago"),
     mk("2027-01-05","Marmitas da Praça (fictício)","Nova Friburgo/RJ",7,"Pedidos por inbox e telefone","enviado")]);
   leadsByName={"pizzaria exemplo":{evidencia:"Ficha pública fictícia para demonstração.",obs:""}};
-  $("#setup").classList.add("hidden"); $("#loginBox").classList.add("hidden"); $("#app").classList.remove("hidden");
+  $("#gate").classList.add("hidden"); $("#shell").classList.remove("hidden");
   fillFilters(); render();
+}
+const AUTH_FLAG="crm_google_autorizado";
+let tokenClient=null, authAttempted=false;
+function showGate(message=""){
+  token=null; fila=[]; leadsByName={};
+  $("#shell").classList.add("hidden"); $("#gate").classList.remove("hidden");
+  const box=$("#gateError");
+  box.textContent=message; box.classList.toggle("hidden",!message);
+  $("#gateStatus").textContent="";
+  $("#loginBtn").disabled=false;
+}
+function showApp(){
+  $("#gate").classList.add("hidden"); $("#shell").classList.remove("hidden");
+}
+function logout(){
+  const old=token;
+  try{ localStorage.removeItem(AUTH_FLAG); }catch(e){}
+  if(old && window.google?.accounts?.oauth2?.revoke){
+    try{ google.accounts.oauth2.revoke(old,()=>{}); }catch(e){}
+  }
+  closeDetail(); showGate("Você saiu. Entre novamente para carregar a fila.");
+}
+async function onToken(resp){
+  if(resp.error){
+    // Renovação silenciosa falhou: só mostra o botão, sem erro assustador.
+    if(authAttempted==="silent"){ showGate(""); $("#gateStatus").textContent="Sessão expirada. Toque para entrar de novo."; }
+    else showGate("Login não concluído. Tente novamente com a conta dona da planilha.");
+    return;
+  }
+  token=resp.access_token; // token vive só em memória, nunca em localStorage
+  $("#gateStatus").textContent="Conectado. Carregando a fila…";
+  try{
+    await loadData();
+    try{ localStorage.setItem(AUTH_FLAG,"1"); }catch(e){}
+    showApp(); toast("Conectado à planilha.");
+  }catch(e){
+    try{ localStorage.removeItem(AUTH_FLAG); }catch(err){}
+    if(e.status===401||e.status===403)
+      showGate("Esta conta Google não tem acesso à planilha privada do CRM. Entre com a conta dona dela.");
+    else
+      showGate("Entrei, mas não consegui ler a planilha agora. Confira a conexão e tente de novo.");
+  }
+}
+function getTokenClient(){
+  if(tokenClient) return tokenClient;
+  tokenClient=google.accounts.oauth2.initTokenClient({
+    client_id:CFG.GOOGLE_CLIENT_ID,
+    scope:"https://www.googleapis.com/auth/spreadsheets",
+    callback:onToken,
+    error_callback:()=>{
+      if(authAttempted==="silent"){ showGate(""); $("#gateStatus").textContent="Sessão expirada. Toque para entrar de novo."; }
+      else showGate("Login não concluído. Tente novamente.");
+    }});
+  return tokenClient;
+}
+function requestToken(prompt){
+  if(!window.google?.accounts?.oauth2) return false;
+  authAttempted = prompt==="" ? "silent" : "interactive";
+  getTokenClient().requestAccessToken({prompt});
+  return true;
+}
+function trySilentLogin(){
+  let authorized=false;
+  try{ authorized=localStorage.getItem(AUTH_FLAG)==="1"; }catch(e){}
+  if(!authorized) return;
+  $("#gateStatus").textContent="Reconectando com sua conta Google…";
+  let tries=0;
+  const timer=setInterval(()=>{
+    tries++;
+    if(requestToken("")){ clearInterval(timer); return; }
+    if(tries>=40){ clearInterval(timer); $("#gateStatus").textContent="Toque para entrar de novo."; }
+  },250);
 }
 function init(){
   ["q","fStatus","fCity"].forEach(id=>$("#"+id).addEventListener("input",render));
-  $("#sheetLink").href=CFG.SHEET_URL||"#";
   $("#navSheet").href=CFG.SHEET_URL||"#";
-  $("#navDemo").addEventListener("click",e=>{ e.preventDefault(); demoData(); });
+  $("#logoutBtn").addEventListener("click",logout);
+  $("#logoutBtnMobile").addEventListener("click",logout);
+  if(DEMO){ demoData(); return; } // demo só explícita via ?demo=1, dados fictícios
   const configured = CFG.GOOGLE_CLIENT_ID && !CFG.GOOGLE_CLIENT_ID.startsWith("COLE_AQUI");
-  if(DEMO){ demoData(); return; }
   if(!configured){
-    $("#setup").classList.remove("hidden");
-    $("#demoBtn").onclick=demoData;
+    showGate("Login ainda não configurado neste endereço. Avise o responsável pelo CRM.");
+    $("#loginBtn").disabled=true;
     return;
   }
-  $("#loginBox").classList.remove("hidden");
-  $("#demoBtn2").onclick=demoData;
-  $("#loginBtn").onclick=()=>{
-    if(!window.google?.accounts?.oauth2){ toast("Login do Google ainda carregando. Tente de novo em instantes."); return; }
-    const client=google.accounts.oauth2.initTokenClient({
-      client_id:CFG.GOOGLE_CLIENT_ID,
-      scope:"https://www.googleapis.com/auth/spreadsheets",
-      callback:async resp=>{
-        if(resp.error){ toast("Login não concluído."); return; }
-        token=resp.access_token;
-        try{
-          await loadData();
-          $("#loginBox").classList.add("hidden"); $("#app").classList.remove("hidden");
-          toast("Conectado à planilha.");
-        }catch(e){ toast("Entrei, mas não consegui ler a planilha. Confira se esta conta tem acesso a ela."); }
-      }});
-    client.requestAccessToken();
-  };
+  showGate("");
+  $("#loginBtn").addEventListener("click",()=>{
+    if(!requestToken("select_account"))
+      $("#gateStatus").textContent="Login do Google ainda carregando. Tente de novo em instantes.";
+  });
+  trySilentLogin();
 }
 document.addEventListener("DOMContentLoaded",init);
 </script>
