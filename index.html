@@ -150,6 +150,8 @@ h1{font-size:clamp(22px,4.5vw,30px);margin:0;letter-spacing:-.025em;line-height:
 .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:10px}
 .actions .btn{padding:11px 8px;font-size:13.5px}
 .drawer .btn-wa{width:100%;margin-top:18px;padding:14px;font-size:15px}
+.wa-fallback{display:block;text-align:center;margin-top:8px;color:var(--muted);font-size:12.5px;text-decoration:none}
+.wa-fallback:hover{color:var(--accent);text-decoration:underline}
 textarea,input[type="date"]{width:100%;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--text);padding:12px;outline:none}
 textarea{min-height:76px;resize:vertical}
 textarea:focus,input[type="date"]:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
@@ -253,6 +255,26 @@ function pill(st){ return `<span class="pill ${PILL_CLASS[st]||"pill-queue"}">${
 // Colunas da aba "Fila de contato" (0-based)
 const C = {data:0,janela:1,ordem:2,variante:3,negocio:4,cidade:5,score:6,dor:7,confirmar:8,mensagem:9,link:10,status:11,fup2:12,fup5:13,respondeu:14,conversa:15,consultoria:16,obs:17,dataEnvio:18};
 
+function whatsappPhone(c){
+  const raw=String(c[C.link]||"");
+  const fromPath=raw.match(/wa\.me\/(\d{8,15})/i);
+  const fromQuery=raw.match(/[?&]phone=(\+?\d{8,15})/i);
+  const digits=(fromPath?.[1]||fromQuery?.[1]||"").replace(/\D/g,"");
+  return digits;
+}
+function whatsappAppLink(c){
+  const phone=whatsappPhone(c);
+  if(!phone) return "#";
+  const text=encodeURIComponent(c[C.mensagem]||"");
+  return `whatsapp://send?phone=${phone}${text?`&text=${text}`:""}`;
+}
+function whatsappBrowserLink(c){
+  const phone=whatsappPhone(c);
+  if(!phone) return "#";
+  const text=encodeURIComponent(c[C.mensagem]||"");
+  return `https://wa.me/${phone}${text?`?text=${text}`:""}`;
+}
+
 function rowsToFila(values){
   return values.slice(1).map((r,i)=>({row:i+2, cells:r}));
 }
@@ -278,7 +300,7 @@ function render(){
         <div class="card-foot">
           ${pill(c[C.status])}<span class="tag">Variante ${esc(c[C.variante])}</span><span class="spacer"></span>
           <button class="link-btn" data-open="${row}">Detalhes</button>
-          <a class="btn btn-wa" href="${esc(c[C.link]||"#")}" target="_blank" rel="noopener">WhatsApp</a>
+          <a class="btn btn-wa" href="${esc(whatsappAppLink(c))}">WhatsApp</a>
         </div>
       </article>`;
     });
@@ -323,7 +345,8 @@ function openDetail(row){
     ${lead.obs?`<div class="section"><h4>Observação da análise</h4><p>${esc(lead.obs)}</p></div>`:""}
     <div class="section"><h4>Confirmar antes de enviar</h4><p>${esc(c[C.confirmar]||"—")}</p></div>
     <div class="section"><h4>Mensagem pronta (revise antes)</h4><div class="msg" id="msgText">${esc(c[C.mensagem]||"")}</div></div>
-    <a class="btn btn-wa" href="${esc(c[C.link]||"#")}" target="_blank" rel="noopener">Abrir WhatsApp com a mensagem</a>
+    <a class="btn btn-wa" href="${esc(whatsappAppLink(c))}">Abrir no app do WhatsApp com a mensagem</a>
+    <a class="wa-fallback" href="${esc(whatsappBrowserLink(c))}" target="_blank" rel="noopener">não abriu? abrir no navegador</a>
     <div class="section"><h4>Marcar resultado</h4>
       <div class="actions">
         <button class="btn" data-act="enviado">Marcar enviado</button>
@@ -410,7 +433,7 @@ function demoData(){
   demoMode=true;
   const mk=(data,neg,cid,score,dor,st)=>[data,"10h–11h30 ou 15h–17h30",1,"A",neg,cid,score,dor,"funcionamento + Instagram/iFood + decisor",
     "Oi, sou o Thiago. Vi o movimento de vocês e montei uma demonstração de cardápio próprio com pedido direto no WhatsApp. Topa 45 min por R$ 50 para mapear um canal próprio, sem sair do que já funciona?",
-    "https://wa.me/5500000000000",st,"","","","","","",""];
+    "whatsapp://send?phone=5500000000000",st,"","","","","","",""];
   fila=rowsToFila([[], mk("2027-01-04","Pizzaria Exemplo","Teresópolis/RJ",8,"Site público é o cardápio do marketplace","aguardando_aprovacao_thiago"),
     mk("2027-01-04","Burger Modelo","Petrópolis/RJ",7,"Vitrine só no Instagram, sem cardápio próprio","aguardando_aprovacao_thiago"),
     mk("2027-01-05","Marmitas da Praça (fictício)","Nova Friburgo/RJ",7,"Pedidos por inbox e telefone","enviado")]);
