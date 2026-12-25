@@ -148,6 +148,8 @@ h1{font-size:clamp(22px,4.5vw,30px);margin:0;letter-spacing:-.025em;line-height:
 .section{margin-top:20px}
 .section h4{margin:0 0 7px;font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
 .section p{margin:0;font-size:14.5px;line-height:1.6;overflow-wrap:anywhere}
+.msg-edit{width:100%;min-height:150px;background:var(--surface2);border:1px solid var(--line);border-radius:16px;padding:14px;font-size:14px;line-height:1.6;resize:vertical}
+.msg-edit:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft);outline:none}
 .msg{background:var(--surface2);border:1px solid var(--line);border-radius:16px;padding:14px;font-size:14px;line-height:1.6;overflow-wrap:anywhere;white-space:pre-wrap}
 .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:10px}
 .actions .btn{padding:11px 8px;font-size:13.5px}
@@ -285,7 +287,7 @@ textarea:focus,input[type="date"]:focus{border-color:var(--accent);box-shadow:0 
           <li><b>Abra a fila do dia.</b> Trabalhe só nos contatos da data, fora do horário de pico. São 5 por dia.</li>
           <li><b>Abra um lead</b> em “Detalhes”. Não envie direto pelo card na primeira vez.</li>
           <li><b>Confira os links do cliente:</b> iFood, site próprio, Instagram, Google Maps/perfil e outros links. Leia também “Confirmar antes de enviar”.</li>
-          <li><b>Leia a dor observável e a mensagem pronta.</b> Ajuste se algo estiver errado ou não combinar com o negócio.</li>
+          <li><b>Leia a dor observável e a mensagem.</b> Pode editar na caixa: o WhatsApp usa o texto atual. Clique <b>Salvar versão editada</b> (motivo opcional) para compararmos depois o que converte; a original e a variante A/B ficam guardadas. “Usar original” volta ao texto inicial.</li>
           <li><b>Abra o WhatsApp pelo botão</b> e envie você mesmo, um por um. O CRM não dispara mensagens sozinho.</li>
           <li><b>Volte ao CRM e marque o resultado.</b> Só marque “Enviado” depois que a mensagem realmente saiu.</li>
           <li><b>Anote resposta, objeção e próxima ação.</b> Exemplo: “dono pediu sexta; chamar 10/01 às 15h”. Salve a observação/interação.</li>
@@ -392,7 +394,7 @@ function clientLinks(c,lead){ const L={temIfood:c[C.temIfood]||lead.temIfood,lin
 function pill(st){ return `<span class="pill ${PILL_CLASS[st]||"pill-queue"}">${esc(STATUS_LABEL[st]||st||"sem status")}</span>`; }
 
 // Colunas da aba "Fila de contato" (0-based)
-const C = {data:0,janela:1,ordem:2,variante:3,negocio:4,cidade:5,score:6,dor:7,confirmar:8,mensagem:9,link:10,status:11,fup2:12,fup5:13,respondeu:14,conversa:15,consultoria:16,obs:17,dataEnvio:18,temIfood:19,linkIfood:20,siteProprio:21,linkInstagram:22,linkMaps:23,outrosLinks:24};
+const C = {data:0,janela:1,ordem:2,variante:3,negocio:4,cidade:5,score:6,dor:7,confirmar:8,mensagem:9,link:10,status:11,fup2:12,fup5:13,respondeu:14,conversa:15,consultoria:16,obs:17,dataEnvio:18,temIfood:19,linkIfood:20,siteProprio:21,linkInstagram:22,linkMaps:23,outrosLinks:24,msgEditada:25,msgAlteradaEm:26,motivoAlteracao:27,cnpj:28,razaoSocial:29,responsavel:30,rotaDecisor:31,fonteCnpj:32,dataEnriquecimento:33,statusEnriquecimento:34};
 
 function whatsappPhone(c){
   const raw=String(c[C.link]||"");
@@ -401,16 +403,17 @@ function whatsappPhone(c){
   const digits=(fromPath?.[1]||fromQuery?.[1]||"").replace(/\D/g,"");
   return digits;
 }
-function whatsappAppLink(c){
+function currentMessage(c){ return (c[C.msgEditada]||"").trim() ? c[C.msgEditada] : (c[C.mensagem]||""); }
+function whatsappAppLink(c,texto){
   const phone=whatsappPhone(c);
   if(!phone) return "#";
-  const text=encodeURIComponent(c[C.mensagem]||"");
+  const text=encodeURIComponent(texto!==undefined?texto:currentMessage(c));
   return `whatsapp://send?phone=${phone}${text?`&text=${text}`:""}`;
 }
-function whatsappBrowserLink(c){
+function whatsappBrowserLink(c,texto){
   const phone=whatsappPhone(c);
   if(!phone) return "#";
-  const text=encodeURIComponent(c[C.mensagem]||"");
+  const text=encodeURIComponent(texto!==undefined?texto:currentMessage(c));
   return `https://wa.me/${phone}${text?`?text=${text}`:""}`;
 }
 
@@ -482,6 +485,14 @@ function fillFilters(){
   $("#fStatus").innerHTML='<option value="">Todos os status</option>'+sts.map(s=>`<option value="${esc(s)}">${esc(STATUS_LABEL[s]||s)}</option>`).join("");
   $("#fCity").innerHTML='<option value="">Todas as cidades</option>'+cts.map(s=>`<option>${esc(s)}</option>`).join("");
 }
+function decisorText(c,lead){
+  const cnpj=c[C.cnpj]||lead.cnpj||"", razao=c[C.razaoSocial]||lead.razaoSocial||"",
+        resp=c[C.responsavel]||lead.responsavel||"", rota=c[C.rotaDecisor]||lead.rotaDecisor||"",
+        fonte=c[C.fonteCnpj]||lead.fonteCnpj||"";
+  if(!cnpj && !resp) return "Responsável ainda não confirmado em fonte pública. Pergunte no contato comercial quem decide sobre vendas/Instagram e anote aqui nas observações.";
+  return [resp?`Responsável público: ${resp}`:"", razao?`Razão social: ${razao}`:"", cnpj?`CNPJ: ${cnpj}`:"",
+          rota?`Melhor rota: ${rota}`:"", fonte?`Fonte: ${fonte}`:""].filter(Boolean).join(" · ");
+}
 function openDetail(row){
   const it=fila.find(f=>f.row===row); if(!it) return;
   const c=it.cells, lead=leadsByName[(c[C.negocio]||"").toLowerCase()]||{};
@@ -497,9 +508,18 @@ function openDetail(row){
     ${lead.evidencia?`<div class="section"><h4>Evidência pública</h4><p>${esc(lead.evidencia)}</p></div>`:""}
     ${lead.obs?`<div class="section"><h4>Observação da análise</h4><p>${esc(lead.obs)}</p></div>`:""}
     <div class="section"><h4>Confirmar antes de enviar</h4><p>${esc(c[C.confirmar]||"—")}</p></div>
-    <div class="section"><h4>Mensagem pronta (revise antes)</h4><div class="msg" id="msgText">${esc(c[C.mensagem]||"")}</div></div>
-    <a class="btn btn-wa" href="${esc(whatsappAppLink(c))}">Abrir no app do WhatsApp com a mensagem</a>
-    <a class="wa-fallback" href="${esc(whatsappBrowserLink(c))}" target="_blank" rel="noopener">não abriu? abrir no navegador</a>
+    <div class="section"><h4>Quem decide (fonte pública)</h4><p>${esc(decisorText(c,lead))}</p></div>
+    <div class="section"><h4>Mensagem (pode editar antes de enviar)</h4>
+      <textarea class="msg-edit" id="msgEdit" rows="7" aria-label="Mensagem editável">${esc(currentMessage(c))}</textarea>
+      <p class="status-line" id="msgState">${(c[C.msgEditada]||"").trim()?`Versão editada salva${c[C.msgAlteradaEm]?" em "+esc(c[C.msgAlteradaEm]):""}. A original da variante ${esc(c[C.variante])} continua guardada.`:"Texto original da variante "+esc(c[C.variante])+". Se editar, salve para a gente aprender o que funciona."}</p>
+      <input type="text" id="msgMotivo" placeholder="Motivo da alteração (opcional): ex.: deixei mais curto" style="width:100%;border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:8px" value="${esc(c[C.motivoAlteracao]||"")}">
+      <div class="actions">
+        <button class="btn btn-primary" id="saveMsg">Salvar versão editada</button>
+        <button class="btn" id="useOriginal">Usar original</button>
+      </div>
+    </div>
+    <a class="btn btn-wa" id="waApp" href="${esc(whatsappAppLink(c))}">Abrir no app do WhatsApp com a mensagem</a>
+    <a class="wa-fallback" id="waBrowser" href="${esc(whatsappBrowserLink(c))}" target="_blank" rel="noopener">não abriu? abrir no navegador</a>
     <div class="section"><h4>Marcar resultado</h4>
       <div class="actions">
         <button class="btn" data-act="enviado">Marcar enviado</button>
@@ -527,6 +547,10 @@ function openDetail(row){
   $("#closeDrawer").focus();
   document.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>setStatus(it,b.dataset.act));
   $("#saveInter").onclick=()=>saveInter(it);
+  const syncWa=()=>{ const t=$("#msgEdit").value; $("#waApp").href=whatsappAppLink(c,t); $("#waBrowser").href=whatsappBrowserLink(c,t); };
+  $("#msgEdit").addEventListener("input",syncWa);
+  $("#useOriginal").onclick=()=>{ $("#msgEdit").value=c[C.mensagem]||""; syncWa(); toast("Texto original restaurado na caixa. Salve se quiser gravar essa volta."); };
+  $("#saveMsg").onclick=()=>saveMessage(it);
 }
 function closeDetail(){
   $("#drawer").classList.remove("open"); $("#scrim").classList.remove("open");
@@ -561,6 +585,19 @@ async function setStatus(it, act){
     render(); openDetail(it.row);
   }catch(e){ toast("Não consegui gravar. Confira o login e tente de novo."); }
 }
+async function saveMessage(it){
+  const c=it.cells, texto=$("#msgEdit").value.trim(), motivo=$("#msgMotivo").value.trim();
+  if(!texto){ toast("Mensagem vazia não salva."); return; }
+  const isOriginal = texto===(c[C.mensagem]||"").trim();
+  try{
+    c[C.msgEditada]=isOriginal?"":texto;
+    c[C.msgAlteradaEm]=isOriginal?"":new Date().toISOString();
+    c[C.motivoAlteracao]=isOriginal?"":motivo;
+    await updateCells(`'Fila de contato'!Z${it.row}:AB${it.row}`, [[c[C.msgEditada],c[C.msgAlteradaEm],c[C.motivoAlteracao]]]);
+    toast(demoMode?"Demonstração: nada gravado.":(isOriginal?"Voltou para a mensagem original.":"Versão editada salva. Original preservada para análise."));
+    render(); openDetail(it.row);
+  }catch(e){ toast("Não consegui salvar a mensagem. Confira o login e tente de novo."); }
+}
 async function saveInter(it){
   const c=it.cells, obs=$("#obs").value, inter=$("#inter").value.trim(), fup=$("#fup").value;
   try{
@@ -576,17 +613,17 @@ async function saveInter(it){
 }
 async function loadData(){
   const [f,l]=await Promise.all([
-    sheetsFetch(`/values/${encodeURIComponent("'Fila de contato'!A1:Y1000")}`),
-    sheetsFetch(`/values/${encodeURIComponent("Leads!A1:AA1000")}`)]);
+    sheetsFetch(`/values/${encodeURIComponent("'Fila de contato'!A1:AI1000")}`),
+    sheetsFetch(`/values/${encodeURIComponent("Leads!A1:AH1000")}`)]);
   fila=rowsToFila(f.values||[]);
-  (l.values||[]).slice(1).forEach(r=>{ leadsByName[(r[0]||"").toLowerCase()]={evidencia:r[9]||"",obs:r[10]||"",temIfood:r[21]||"",linkIfood:r[22]||"",siteProprio:r[23]||"",linkInstagram:r[24]||"",linkMaps:r[25]||"",outrosLinks:r[26]||""}; });
+  (l.values||[]).slice(1).forEach(r=>{ leadsByName[(r[0]||"").toLowerCase()]={evidencia:r[9]||"",obs:r[10]||"",temIfood:r[21]||"",linkIfood:r[22]||"",siteProprio:r[23]||"",linkInstagram:r[24]||"",linkMaps:r[25]||"",outrosLinks:r[26]||"",cnpj:r[27]||"",razaoSocial:r[28]||"",responsavel:r[29]||"",rotaDecisor:r[30]||"",fonteCnpj:r[31]||"",dataEnriquecimento:r[32]||"",statusEnriquecimento:r[33]||""}; });
   fillFilters(); render();
 }
 function demoData(){
   demoMode=true;
   const mk=(data,neg,cid,score,dor,st)=>[data,"10h–11h30 ou 15h–17h30",1,"A",neg,cid,score,dor,"funcionamento + Instagram/iFood + decisor",
     "Oi, sou o Thiago. Vi o movimento de vocês e montei uma demonstração de cardápio próprio com pedido direto no WhatsApp. Topa 45 min por R$ 50 para mapear um canal próprio, sem sair do que já funciona?",
-    "whatsapp://send?phone=5500000000000",st,"","","","","","","","nao_confirmado","","","","",""];
+    "whatsapp://send?phone=5500000000000",st,"","","","","","","","nao_confirmado","","","","","","","","","","","","","","nao_confirmado"];
   fila=rowsToFila([[], mk("2027-01-04","Pizzaria Exemplo","Teresópolis/RJ",8,"Site público é o cardápio do marketplace","aguardando_aprovacao_thiago"),
     mk("2027-01-04","Burger Modelo","Petrópolis/RJ",7,"Vitrine só no Instagram, sem cardápio próprio","aguardando_aprovacao_thiago"),
     mk("2027-01-05","Marmitas da Praça (fictício)","Nova Friburgo/RJ",7,"Pedidos por inbox e telefone","enviado")]);
