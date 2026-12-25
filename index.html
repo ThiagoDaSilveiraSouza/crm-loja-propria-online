@@ -6,94 +6,222 @@
 <title>CRM — Loja Própria Online</title>
 <meta name="robots" content="noindex,nofollow">
 <style>
-:root{--bg:#171310;--card:#241e19;--border:#3a3028;--cream:#fff7ea;--muted:#d8c7b0;--mustard:#f2b705;--butter:#ffe8b3;--tomato:#ffb59e;--ok:#9fd6a4}
 *{box-sizing:border-box}
-body{margin:0;overflow-x:hidden;background:var(--bg);color:var(--cream);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-header{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--border);padding:14px 16px;z-index:5}
-h1{font-size:19px;margin:0}
-h1 span{color:var(--mustard)}
-.sub{color:var(--muted);font-size:13px;margin-top:2px}
-main{max-width:860px;margin:0 auto;padding:14px 14px 90px}
-button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--cream);padding:10px 14px;min-height:44px}
-button.primary{background:var(--mustard);color:#171310;border-color:var(--mustard);font-weight:700}
-button:active{transform:scale(.98)}
-input,select,textarea{font:inherit;background:var(--card);color:var(--cream);border:1px solid var(--border);border-radius:10px;padding:10px;min-height:44px;width:100%}
-.filters{display:grid;grid-template-columns:1fr;gap:8px;margin:12px 0}
-@media(min-width:640px){.filters{grid-template-columns:2fr 1fr 1fr}}
-.stats{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
-.stat{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:8px 12px;font-size:13px}
-.stat b{color:var(--mustard);font-size:16px}
-.day{margin:18px 0 8px;color:var(--butter);font-weight:700}
-.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin:0 0 10px;width:100%;text-align:left;display:block}
-.card h3{margin:0 0 4px;font-size:16px}
-.meta{color:var(--muted);font-size:13px}
-.badge{display:inline-block;border:1px solid var(--border);border-radius:999px;padding:2px 9px;font-size:12px;margin:6px 6px 0 0;color:var(--butter)}
-.badge.score{color:#171310;background:var(--mustard);font-weight:700;border-color:var(--mustard)}
-.badge.done{color:var(--ok)}
-.badge.stop{color:var(--tomato)}
-#setup,#loginBox{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;margin-top:16px}
-#setup code{background:#171310;padding:2px 6px;border-radius:6px;word-break:break-all}
-ol{padding-left:20px;line-height:1.55}
+html,body{margin:0;padding:0;overflow-x:hidden}
+:root{
+  --bg:#f4f5fb;--surface:#ffffff;--surface2:#eef0ff;--text:#171a2e;--muted:#646b8a;--line:#e3e6f5;
+  --accent:#5b5bd6;--accent2:#8b5cf6;--accent-soft:#eceaff;--on-accent:#fff;
+  --ok:#0e9f6e;--ok-soft:#e2f6ec;--warn:#d97706;--warn-soft:#fdf0dc;--info:#2563eb;--info-soft:#e3edff;
+  --danger:#dc2626;--danger-soft:#fde8e8;
+  --shadow:0 1px 2px rgba(23,26,46,.05),0 8px 24px -12px rgba(91,91,214,.25);
+  --shadow-hover:0 2px 4px rgba(23,26,46,.06),0 18px 36px -14px rgba(91,91,214,.38);
+  --radius:18px;--grad:linear-gradient(120deg,#5b5bd6,#8b5cf6);
+}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+a{color:inherit}
 .hidden{display:none!important}
-#detail{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:10;display:flex;align-items:flex-end;justify-content:center}
-.sheet{background:var(--bg);border-top:2px solid var(--mustard);border-radius:18px 18px 0 0;max-height:92vh;overflow:auto;width:100%;max-width:860px;padding:18px 16px 30px}
-@media(min-width:640px){#detail{align-items:center}.sheet{border-radius:18px;border:1px solid var(--border)}}
-.sheet h2{margin:0 34px 4px 0;font-size:20px}
-.close{position:absolute}
-.label{color:var(--mustard);font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin:16px 0 4px}
-.msg{overflow-wrap:anywhere;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;white-space:pre-wrap;line-height:1.5;font-size:15px}
-.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
-.actions .wide{grid-column:1/-1}
-a.wa{display:flex;align-items:center;justify-content:center;background:#1faa55;color:#fff;font-weight:700;border-radius:10px;min-height:48px;text-decoration:none;padding:10px}
-#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;background:var(--mustard);color:#171310;font-weight:700;padding:11px 18px;border-radius:999px;z-index:20;max-width:92vw;text-align:center}
-.err{color:var(--tomato)}
-.small{font-size:13px;color:var(--muted);line-height:1.5}
+
+/* Estrutura */
+.shell{display:grid;grid-template-columns:minmax(0,1fr);max-width:1240px;margin:0 auto}
+.sidebar{display:none}
+main{padding:18px 16px 96px;min-width:0}
+@media(min-width:960px){
+  .shell{grid-template-columns:240px minmax(0,1fr)}
+  .sidebar{display:flex;flex-direction:column;gap:4px;padding:26px 16px;border-right:1px solid var(--line);position:sticky;top:0;height:100dvh}
+  main{padding:30px 34px 60px}
+}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:16px;margin:0 6px 22px;letter-spacing:-.01em;line-height:1.15}
+.logo-mark{width:34px;height:34px;border-radius:11px;background:var(--grad);display:grid;place-items:center;color:var(--on-accent);font-size:16px;flex:none;box-shadow:var(--shadow)}
+.nav a{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;text-decoration:none;color:var(--muted);font-size:14px;font-weight:550;transition:all .18s}
+.nav a:hover{background:var(--surface2);color:var(--text);transform:translateX(2px)}
+.nav a.active{background:var(--accent-soft);color:var(--accent)}
+.side-foot{margin-top:auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px;font-size:12.5px;color:var(--muted);box-shadow:var(--shadow)}
+.side-foot b{color:var(--text);display:block;font-size:13px;margin-bottom:3px}
+.progress{height:8px;border-radius:99px;background:var(--surface2);overflow:hidden;margin-top:10px}
+.progress i{display:block;height:100%;width:0;background:var(--grad);border-radius:99px;transition:width .5s}
+.topbar{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+@media(min-width:960px){.topbar{display:none}}
+.topbar .logo{margin:0;font-size:15px}
+.avatar{margin-left:auto;width:38px;height:38px;border-radius:50%;background:var(--grad);color:var(--on-accent);display:grid;place-items:center;font-weight:800;flex:none}
+
+h1{font-size:clamp(22px,4.5vw,30px);margin:0;letter-spacing:-.025em;line-height:1.12}
+.lede{color:var(--muted);margin:6px 0 0;font-size:14.5px;max-width:56ch;line-height:1.5}
+.head-row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:13px;padding:11px 16px;font-weight:650;font-size:14px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:all .18s;box-shadow:var(--shadow);text-decoration:none}
+.btn:hover{transform:translateY(-1px);box-shadow:var(--shadow-hover)}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--grad);color:var(--on-accent);border-color:transparent}
+.btn-wa{background:#22c55e;color:#06280f;border-color:transparent}
+.btn-wa:hover{box-shadow:0 14px 28px -12px rgba(34,197,94,.65)}
+
+/* Login / setup */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:26px 22px;box-shadow:var(--shadow);max-width:560px;margin:26px auto 0}
+.panel h2{margin:0 0 8px;font-size:21px;letter-spacing:-.02em}
+.panel p{color:var(--muted);line-height:1.6;font-size:14.5px}
+.panel .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.panel code{background:var(--surface2);padding:2px 7px;border-radius:7px;overflow-wrap:anywhere}
+.panel ol{padding-left:20px;line-height:1.65;color:var(--muted);font-size:14.5px}
+.sheet-link{color:var(--accent);font-weight:650}
+
+/* KPIs */
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0 6px}
+@media(min-width:760px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);transition:all .22s;min-width:0}
+.kpi:hover{transform:translateY(-3px);box-shadow:var(--shadow-hover)}
+.kpi .label{font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.kpi .value{font-size:30px;font-weight:850;letter-spacing:-.03em;margin:4px 0 2px}
+.kpi .hint{font-size:12.5px;color:var(--muted)}
+.kpi .value em{font-style:normal;color:var(--accent)}
+.kpi .value .goal{color:var(--muted);font-size:18px}
+
+/* Filtros */
+.filters{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:18px 0 4px}
+@media(min-width:760px){.filters{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr)}}
+.field{position:relative;min-width:0}
+.field input,.field select{width:100%;min-height:46px;border:1px solid var(--line);border-radius:13px;background:var(--surface);color:var(--text);padding:11px 14px;outline:none;transition:all .18s;box-shadow:var(--shadow)}
+.field input:focus,.field select:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+
+.day{font-size:13px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:24px 2px 12px;display:flex;align-items:center;gap:10px}
+.day::after{content:"";flex:1;height:1px;background:var(--line)}
+
+/* Cards da fila */
+.queue{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+@media(min-width:760px){.queue{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);transition:all .22s;min-width:0;animation:rise .45s both}
+.card:nth-child(2){animation-delay:.05s}.card:nth-child(3){animation-delay:.1s}.card:nth-child(4){animation-delay:.15s}.card:nth-child(5){animation-delay:.2s}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.card:hover{transform:translateY(-3px);box-shadow:var(--shadow-hover);border-color:var(--accent)}
+.card-top{display:flex;gap:12px;align-items:flex-start;min-width:0}
+.biz-ic{width:46px;height:46px;border-radius:14px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:850;font-size:17px;flex:none}
+.card h3{margin:0;font-size:16.5px;letter-spacing:-.015em;overflow-wrap:anywhere}
+.meta{color:var(--muted);font-size:13px;margin-top:2px;overflow-wrap:anywhere}
+.score{margin-left:auto;text-align:center;flex:none}
+.score b{font-size:19px;color:var(--accent)}
+.score span{display:block;font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.pain{font-size:14px;line-height:1.5;color:var(--muted);margin:13px 0 0;overflow-wrap:anywhere}
+.card-foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:15px}
+.card-foot .spacer{flex:1}
+.link-btn{background:none;border:0;color:var(--accent);font-weight:700;font-size:13.5px;padding:8px 4px;min-height:40px}
+.link-btn:hover{text-decoration:underline}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:750;padding:5px 11px;border-radius:999px;white-space:nowrap}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.pill-queue{background:var(--accent-soft);color:var(--accent)}
+.pill-sent{background:var(--info-soft);color:var(--info)}
+.pill-talk{background:var(--ok-soft);color:var(--ok)}
+.pill-warn{background:var(--warn-soft);color:var(--warn)}
+.pill-stop{background:var(--danger-soft);color:var(--danger)}
+.tag{font-size:11.5px;font-weight:700;color:var(--muted);border:1px solid var(--line);padding:5px 9px;border-radius:999px;white-space:nowrap}
+.empty{text-align:center;color:var(--muted);padding:36px 16px;border:1.5px dashed var(--line);border-radius:var(--radius);margin-top:14px}
+.note{color:var(--muted);font-size:12.5px;margin-top:26px;text-align:center}
+
+/* Drawer / bottom sheet */
+.scrim{position:fixed;inset:0;background:rgba(8,10,20,.48);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .25s;z-index:60}
+.scrim.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;z-index:61;background:var(--surface);color:var(--text);box-shadow:var(--shadow-hover);transition:transform .32s cubic-bezier(.32,.72,.24,1);overflow-y:auto;overscroll-behavior:contain;
+  left:0;right:0;bottom:0;max-height:88dvh;border-radius:24px 24px 0 0;transform:translateY(105%);padding:10px 20px 28px}
+.drawer.open{transform:none}
+@media(min-width:820px){
+  .drawer{left:auto;top:0;bottom:0;width:min(440px,100%);max-height:none;border-radius:0;transform:translateX(105%);padding:26px 26px 34px}
+  .drawer.open{transform:none}
+}
+.grab{width:44px;height:5px;border-radius:99px;background:var(--line);margin:4px auto 14px}
+@media(min-width:820px){.grab{display:none}}
+.drawer h2{margin:0;font-size:21px;letter-spacing:-.02em;overflow-wrap:anywhere}
+.close{position:absolute;top:14px;right:14px;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--text);font-size:16px;transition:all .18s;z-index:2}
+.close:hover{transform:rotate(90deg)}
+.section{margin-top:20px}
+.section h4{margin:0 0 7px;font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.section p{margin:0;font-size:14.5px;line-height:1.6;overflow-wrap:anywhere}
+.msg{background:var(--surface2);border:1px solid var(--line);border-radius:16px;padding:14px;font-size:14px;line-height:1.6;overflow-wrap:anywhere;white-space:pre-wrap}
+.actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:10px}
+.actions .btn{padding:11px 8px;font-size:13.5px}
+.drawer .btn-wa{width:100%;margin-top:18px;padding:14px;font-size:15px}
+textarea,input[type="date"]{width:100%;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--text);padding:12px;outline:none}
+textarea{min-height:76px;resize:vertical}
+textarea:focus,input[type="date"]:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+.status-line{color:var(--muted);font-size:13px;margin-top:18px}
+
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,80px);background:var(--text);color:#fff;padding:12px 18px;border-radius:999px;font-size:14px;font-weight:650;z-index:70;transition:transform .3s;box-shadow:var(--shadow-hover);max-width:calc(100vw - 32px);text-align:center;opacity:0;pointer-events:none}
+.toast.show{transform:translate(-50%,0);opacity:1}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header>
-  <h1>CRM <span>Loja Própria Online</span></h1>
-  <div class="sub">Fila de contatos · você revisa e envia um a um · nada é disparado automaticamente</div>
-</header>
-<main>
-  <section id="setup" class="hidden">
-    <h2>Falta um passo para ativar o login</h2>
-    <p class="small">A planilha privada já existe e a tela está pronta. Para o login com sua conta Google funcionar, é preciso criar um <b>OAuth Client ID</b> no seu Google Cloud (ele é público, não é senha) e colar em <code>config.js</code>.</p>
-    <ol class="small">
-      <li>Abra <b>console.cloud.google.com</b> com sua conta e crie/escolha um projeto.</li>
-      <li>Ative a <b>Google Sheets API</b>.</li>
-      <li>Em <b>APIs e serviços → Credenciais</b>, crie <b>ID do cliente OAuth → Aplicativo da Web</b>.</li>
-      <li>Em <b>Origens JavaScript autorizadas</b>, adicione a origem desta página (ex.: <code>https://thiagodasilveirasouza.github.io</code>).</li>
-      <li>Cole o Client ID gerado em <code>config.js</code> e publique de novo. Não envie nenhum segredo pelo chat.</li>
-    </ol>
-    <p><button class="primary" id="demoBtn">Ver a tela em modo demonstração</button></p>
-    <p class="small">A demonstração usa negócios fictícios e não grava nada.</p>
-  </section>
-
-  <section id="loginBox" class="hidden">
-    <h2>Entrar</h2>
-    <p class="small">Entre com a conta Google dona da planilha. Só quem tem acesso à planilha consegue ver e alterar os leads.</p>
-    <p><button class="primary" id="loginBtn">Entrar com Google</button>
-    <button id="demoBtn2">Demonstração</button></p>
-    <p class="small"><a id="sheetLink" href="#" target="_blank" rel="noopener" style="color:var(--butter)">Abrir a planilha no Google Sheets</a></p>
-  </section>
-
-  <section id="app" class="hidden">
-    <div class="stats" id="stats"></div>
-    <div class="filters">
-      <input id="q" type="search" placeholder="Buscar negócio ou cidade…" aria-label="Buscar">
-      <select id="fStatus" aria-label="Filtrar por status"><option value="">Todos os status</option></select>
-      <select id="fCity" aria-label="Filtrar por cidade"><option value="">Todas as cidades</option></select>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="logo"><span class="logo-mark">⌂</span><span>Loja Própria<br>Online</span></div>
+    <nav class="nav" aria-label="CRM">
+      <a href="#" class="active">▦&nbsp; Fila do dia</a>
+      <a href="#" id="navSheet" target="_blank" rel="noopener">◎&nbsp; Planilha de leads</a>
+      <a href="#" id="navDemo">◐&nbsp; Demonstração</a>
+    </nav>
+    <div class="side-foot">
+      <b>Teste de janeiro</b>
+      20 contatos → meta 5 conversas e 1 consultoria paga.
+      <div class="progress"><i id="sideProgress"></i></div>
+      <div style="margin-top:8px" id="sideProgressText">Entre para ver o andamento</div>
     </div>
-    <div id="list"></div>
-    <p class="small" id="modeNote"></p>
-  </section>
-</main>
+  </aside>
 
-<div id="detail" class="hidden" role="dialog" aria-modal="true">
-  <div class="sheet" id="sheetBox"></div>
+  <main>
+    <div class="topbar">
+      <div class="logo"><span class="logo-mark">⌂</span>Loja Própria Online</div>
+      <div class="avatar" aria-hidden="true">T</div>
+    </div>
+
+    <div class="head-row">
+      <div>
+        <h1>Fila de contato</h1>
+        <p class="lede">Cinco abordagens por dia, fora do pico. Você revisa, envia um a um e marca o resultado aqui — nada é disparado automaticamente.</p>
+      </div>
+    </div>
+
+    <section id="setup" class="panel hidden">
+      <h2>Falta um passo para ativar o login</h2>
+      <p>A planilha privada já existe e a tela está pronta. Para o login com sua conta Google funcionar, é preciso criar um <b>OAuth Client ID</b> no seu Google Cloud (ele é público, não é senha) e colar em <code>config.js</code>.</p>
+      <ol>
+        <li>Abra <b>console.cloud.google.com</b> com sua conta e crie/escolha um projeto.</li>
+        <li>Ative a <b>Google Sheets API</b>.</li>
+        <li>Em <b>APIs e serviços → Credenciais</b>, crie <b>ID do cliente OAuth → Aplicativo da Web</b>.</li>
+        <li>Em <b>Origens JavaScript autorizadas</b>, adicione a origem desta página (ex.: <code>https://thiagodasilveirasouza.github.io</code>).</li>
+        <li>Cole o Client ID gerado em <code>config.js</code> e publique de novo. Não envie nenhum segredo pelo chat.</li>
+      </ol>
+      <div class="row"><button class="btn btn-primary" id="demoBtn">Ver a tela em modo demonstração</button></div>
+      <p>A demonstração usa negócios fictícios e não grava nada.</p>
+    </section>
+
+    <section id="loginBox" class="panel hidden">
+      <h2>Entrar no CRM</h2>
+      <p>Entre com a conta Google dona da planilha. Só quem tem acesso à planilha consegue ver e alterar os leads.</p>
+      <div class="row">
+        <button class="btn btn-primary" id="loginBtn">Entrar com Google</button>
+        <button class="btn" id="demoBtn2">Demonstração</button>
+      </div>
+      <p><a id="sheetLink" class="sheet-link" href="#" target="_blank" rel="noopener">Abrir a planilha no Google Sheets</a></p>
+    </section>
+
+    <section id="app" class="hidden">
+      <div class="kpis" id="stats" aria-label="Indicadores"></div>
+      <div class="filters">
+        <div class="field"><input id="q" type="search" placeholder="Buscar negócio ou cidade…" aria-label="Buscar"></div>
+        <div class="field"><select id="fStatus" aria-label="Filtrar por status"><option value="">Todos os status</option></select></div>
+        <div class="field"><select id="fCity" aria-label="Filtrar por cidade"><option value="">Todas as cidades</option></select></div>
+      </div>
+      <div id="list"></div>
+      <p class="note" id="modeNote"></p>
+    </section>
+  </main>
 </div>
-<div id="toast" class="hidden"></div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" hidden>
+  <div class="grab"></div>
+  <button class="close" id="closeDrawer" aria-label="Fechar detalhe">✕</button>
+  <div id="sheetBox"></div>
+</aside>
+<div class="toast" id="toast" role="status"></div>
 
 <script src="config.js"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -109,10 +237,19 @@ const STATUS_LABEL = {
   consultoria_agendada:"Consultoria agendada", consultoria_paga:"Consultoria paga",
   sem_interesse:"Sem interesse", nao_contatar:"Não contatar", levantado:"Levantado", qualificado:"Qualificado"
 };
+const PILL_CLASS = {
+  aguardando_aprovacao_thiago:"pill-queue", confirmado_para_envio:"pill-queue", qualificado:"pill-queue", levantado:"pill-queue",
+  enviado:"pill-sent", respondeu:"pill-talk", conversa:"pill-talk",
+  consultoria_agendada:"pill-talk", consultoria_paga:"pill-talk",
+  sem_interesse:"pill-warn", nao_contatar:"pill-stop"
+};
 const $ = s => document.querySelector(s);
-function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.remove("hidden"); setTimeout(()=>t.classList.add("hidden"),3200); }
+let toastTimer=null;
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove("show"),3200); }
 function esc(s){ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 function fmtDate(d){ if(!d) return "Sem data"; const p=d.split("-"); return p.length===3?`${p[2]}/${p[1]}/${p[0]}`:d; }
+function initials(name){ return String(name||"?").split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase() || "?"; }
+function pill(st){ return `<span class="pill ${PILL_CLASS[st]||"pill-queue"}">${esc(STATUS_LABEL[st]||st||"sem status")}</span>`; }
 
 // Colunas da aba "Fila de contato" (0-based)
 const C = {data:0,janela:1,ordem:2,variante:3,negocio:4,cidade:5,score:6,dor:7,confirmar:8,mensagem:9,link:10,status:11,fup2:12,fup5:13,respondeu:14,conversa:15,consultoria:16,obs:17,dataEnvio:18};
@@ -129,28 +266,39 @@ function render(){
   items.forEach(it=>{ (byDay[it.cells[C.data]||""] ||= []).push(it); });
   let html="";
   Object.keys(byDay).sort().forEach(day=>{
-    html+=`<div class="day">${esc(fmtDate(day))} · ${byDay[day].length} contato(s)</div>`;
+    html+=`<div class="day">${esc(fmtDate(day))} · ${byDay[day].length} contato(s)</div><section class="queue">`;
     byDay[day].forEach(({row,cells:c})=>{
-      const st=c[C.status]||"";
-      const cls = st==="nao_contatar"||st==="sem_interesse" ? "stop" : (["enviado","respondeu","conversa","consultoria_paga"].includes(st)?"done":"");
-      html+=`<button class="card" data-row="${row}">
-        <h3>${esc(c[C.negocio])}</h3>
-        <div class="meta">${esc(c[C.cidade])} · ${esc(c[C.janela]||"")}</div>
-        <span class="badge score">score ${esc(c[C.score])}</span>
-        <span class="badge">variante ${esc(c[C.variante])}</span>
-        <span class="badge ${cls}">${esc(STATUS_LABEL[st]||st||"sem status")}</span>
-        <div class="meta" style="margin-top:8px">${esc(c[C.dor]||"")}</div>
-      </button>`;
+      html+=`<article class="card">
+        <div class="card-top">
+          <div class="biz-ic" aria-hidden="true">${esc(initials(c[C.negocio]))}</div>
+          <div style="min-width:0"><h3>${esc(c[C.negocio])}</h3>
+          <div class="meta">${esc(c[C.cidade])} · ${esc(c[C.janela]||"")}</div></div>
+          <div class="score"><b>${esc(c[C.score])}</b><span>score</span></div>
+        </div>
+        <p class="pain">${esc(c[C.dor]||"")}</p>
+        <div class="card-foot">
+          ${pill(c[C.status])}<span class="tag">Variante ${esc(c[C.variante])}</span><span class="spacer"></span>
+          <button class="link-btn" data-open="${row}">Detalhes</button>
+          <a class="btn btn-wa" href="${esc(c[C.link]||"#")}" target="_blank" rel="noopener">WhatsApp</a>
+        </div>
+      </article>`;
     });
+    html+="</section>";
   });
-  $("#list").innerHTML = html || '<p class="small">Nenhum contato com esse filtro.</p>';
-  document.querySelectorAll(".card").forEach(el=>el.addEventListener("click",()=>openDetail(+el.dataset.row)));
+  $("#list").innerHTML = html || '<div class="empty">Nenhum contato com esse filtro. Limpe a busca para ver a fila inteira.</div>';
+  document.querySelectorAll("[data-open]").forEach(el=>el.addEventListener("click",()=>openDetail(+el.dataset.open)));
   const count=s=>fila.filter(({cells:c})=>c[C.status]===s).length;
+  const enviados=count("enviado")+count("respondeu")+count("conversa")+count("consultoria_agendada")+count("consultoria_paga");
+  const conversas=fila.filter(({cells:c})=>c[C.conversa]==="sim").length;
+  const consultorias=fila.filter(({cells:c})=>c[C.consultoria]==="sim").length;
   $("#stats").innerHTML =
-    `<span class="stat"><b>${fila.length}</b> na fila</span>
-     <span class="stat"><b>${count("enviado")+count("respondeu")+count("conversa")+count("consultoria_paga")}</b> enviados</span>
-     <span class="stat"><b>${fila.filter(({cells:c})=>c[C.conversa]==="sim").length}</b> conversas · meta 5</span>
-     <span class="stat"><b>${fila.filter(({cells:c})=>c[C.consultoria]==="sim").length}</b> consultoria paga · meta 1</span>`;
+    `<div class="kpi"><div class="label">Na fila</div><div class="value">${fila.length}</div><div class="hint">5 por dia, fora do pico</div></div>
+     <div class="kpi"><div class="label">Enviados</div><div class="value"><em>${enviados}</em></div><div class="hint">um a um, revisados por você</div></div>
+     <div class="kpi"><div class="label">Conversas</div><div class="value">${conversas}<span class="goal"> / 5</span></div><div class="hint">meta do teste</div></div>
+     <div class="kpi"><div class="label">Consultoria R$ 50</div><div class="value">${consultorias}<span class="goal"> / 1</span></div><div class="hint">meta do teste</div></div>`;
+  const pct=fila.length?Math.round(enviados/fila.length*100):0;
+  $("#sideProgress").style.width=pct+"%";
+  $("#sideProgressText").textContent=`${enviados} de ${fila.length} contatos enviados`;
   $("#modeNote").textContent = demoMode
     ? "Modo demonstração: negócios fictícios, nada é gravado."
     : "Alterações gravam direto na planilha privada do Google Sheets.";
@@ -165,40 +313,53 @@ function openDetail(row){
   const it=fila.find(f=>f.row===row); if(!it) return;
   const c=it.cells, lead=leadsByName[(c[C.negocio]||"").toLowerCase()]||{};
   $("#sheetBox").innerHTML=`
-    <button id="closeBtn" style="float:right">Fechar</button>
-    <h2>${esc(c[C.negocio])}</h2>
-    <div class="meta">${esc(c[C.cidade])} · ${esc(fmtDate(c[C.data]))} · ${esc(c[C.janela]||"")} · score ${esc(c[C.score])} · variante ${esc(c[C.variante])}</div>
-    <div class="label">Dor observável</div><div>${esc(c[C.dor]||"—")}</div>
-    ${lead.evidencia?`<div class="label">Evidência pública</div><div>${esc(lead.evidencia)}</div>`:""}
-    ${lead.obs?`<div class="label">Observação da análise</div><div>${esc(lead.obs)}</div>`:""}
-    <div class="label">Confirmar antes de enviar</div><div>${esc(c[C.confirmar]||"—")}</div>
-    <div class="label">Mensagem pronta (revise antes)</div>
-    <div class="msg" id="msgText">${esc(c[C.mensagem]||"")}</div>
-    <div class="actions">
-      <a class="wa wide" href="${esc(c[C.link]||"#")}" target="_blank" rel="noopener">Abrir WhatsApp com a mensagem</a>
-      <button data-act="enviado">Marcar enviado</button>
-      <button data-act="respondeu">Respondeu</button>
-      <button data-act="conversa">Virou conversa</button>
-      <button data-act="consultoria_paga">Consultoria paga R$ 50</button>
-      <button data-act="sem_interesse">Sem interesse</button>
-      <button data-act="nao_contatar">Não contatar</button>
+    <div class="card-top">
+      <div class="biz-ic" aria-hidden="true">${esc(initials(c[C.negocio]))}</div>
+      <div style="min-width:0"><h2>${esc(c[C.negocio])}</h2>
+      <div class="meta">${esc(c[C.cidade])} · ${esc(fmtDate(c[C.data]))} · ${esc(c[C.janela]||"")} · score ${esc(c[C.score])} · variante ${esc(c[C.variante])}</div></div>
     </div>
-    <div class="label">Observações</div>
-    <textarea id="obs" rows="3" placeholder="Ex.: dono pediu para falar semana que vem">${esc(c[C.obs]||"")}</textarea>
-    <div class="label">Registrar interação / follow-up</div>
-    <textarea id="inter" rows="2" placeholder="Resumo do que aconteceu"></textarea>
-    <div class="actions">
-      <input type="date" id="fup" aria-label="Data do follow-up">
-      <button id="saveInter">Salvar observação e interação</button>
+    <div style="margin-top:14px">${pill(c[C.status])}</div>
+    <div class="section"><h4>Dor observável</h4><p>${esc(c[C.dor]||"—")}</p></div>
+    ${lead.evidencia?`<div class="section"><h4>Evidência pública</h4><p>${esc(lead.evidencia)}</p></div>`:""}
+    ${lead.obs?`<div class="section"><h4>Observação da análise</h4><p>${esc(lead.obs)}</p></div>`:""}
+    <div class="section"><h4>Confirmar antes de enviar</h4><p>${esc(c[C.confirmar]||"—")}</p></div>
+    <div class="section"><h4>Mensagem pronta (revise antes)</h4><div class="msg" id="msgText">${esc(c[C.mensagem]||"")}</div></div>
+    <a class="btn btn-wa" href="${esc(c[C.link]||"#")}" target="_blank" rel="noopener">Abrir WhatsApp com a mensagem</a>
+    <div class="section"><h4>Marcar resultado</h4>
+      <div class="actions">
+        <button class="btn" data-act="enviado">Marcar enviado</button>
+        <button class="btn" data-act="respondeu">Respondeu</button>
+        <button class="btn" data-act="conversa">Virou conversa</button>
+        <button class="btn" data-act="consultoria_paga">Consultoria paga R$ 50</button>
+        <button class="btn" data-act="sem_interesse">Sem interesse</button>
+        <button class="btn" data-act="nao_contatar">Não contatar</button>
+      </div>
     </div>
-    <p class="small">Status atual: <b>${esc(STATUS_LABEL[c[C.status]]||c[C.status]||"—")}</b>${c[C.dataEnvio]?` · enviado em ${esc(fmtDate(c[C.dataEnvio]))}`:""}</p>`;
-  $("#detail").classList.remove("hidden");
-  $("#closeBtn").onclick=closeDetail;
+    <div class="section"><h4>Observações</h4>
+      <textarea id="obs" rows="3" placeholder="Ex.: dono pediu para falar semana que vem">${esc(c[C.obs]||"")}</textarea>
+    </div>
+    <div class="section"><h4>Registrar interação / follow-up</h4>
+      <textarea id="inter" rows="2" placeholder="Resumo do que aconteceu"></textarea>
+      <div class="actions">
+        <input type="date" id="fup" aria-label="Data do follow-up">
+        <button class="btn btn-primary" id="saveInter">Salvar observação e interação</button>
+      </div>
+    </div>
+    <p class="status-line">Status atual: <b>${esc(STATUS_LABEL[c[C.status]]||c[C.status]||"—")}</b>${c[C.dataEnvio]?` · enviado em ${esc(fmtDate(c[C.dataEnvio]))}`:""}</p>`;
+  const drawer=$("#drawer");
+  drawer.hidden=false;
+  requestAnimationFrame(()=>{ drawer.classList.add("open"); $("#scrim").classList.add("open"); });
+  $("#closeDrawer").focus();
   document.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>setStatus(it,b.dataset.act));
   $("#saveInter").onclick=()=>saveInter(it);
 }
-function closeDetail(){ $("#detail").classList.add("hidden"); }
-$("#detail").addEventListener("click",e=>{ if(e.target.id==="detail") closeDetail(); });
+function closeDetail(){
+  $("#drawer").classList.remove("open"); $("#scrim").classList.remove("open");
+  setTimeout(()=>{ $("#drawer").hidden=true; },320);
+}
+$("#closeDrawer").addEventListener("click",closeDetail);
+$("#scrim").addEventListener("click",closeDetail);
+document.addEventListener("keydown",e=>{ if(e.key==="Escape" && !$("#drawer").hidden) closeDetail(); });
 
 async function sheetsFetch(path, opts={}){
   const r=await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${CFG.SPREADSHEET_ID}${path}`,{
@@ -261,6 +422,8 @@ function demoData(){
 function init(){
   ["q","fStatus","fCity"].forEach(id=>$("#"+id).addEventListener("input",render));
   $("#sheetLink").href=CFG.SHEET_URL||"#";
+  $("#navSheet").href=CFG.SHEET_URL||"#";
+  $("#navDemo").addEventListener("click",e=>{ e.preventDefault(); demoData(); });
   const configured = CFG.GOOGLE_CLIENT_ID && !CFG.GOOGLE_CLIENT_ID.startsWith("COLE_AQUI");
   if(DEMO){ demoData(); return; }
   if(!configured){
