@@ -124,6 +124,8 @@ h1{font-size:clamp(22px,4.5vw,30px);margin:0;letter-spacing:-.025em;line-height:
 .pill-talk{background:var(--ok-soft);color:var(--ok)}
 .pill-warn{background:var(--warn-soft);color:var(--warn)}
 .pill-stop{background:var(--danger-soft);color:var(--danger)}
+.tag-ifood-sim{background:var(--warn-soft);color:var(--warn);border-color:transparent}.tag-ifood-nao{background:var(--ok-soft);color:var(--ok);border-color:transparent}
+.client-links{display:flex;flex-wrap:wrap;gap:8px}.client-links a{display:inline-flex;padding:9px 13px;border:1px solid var(--line);border-radius:999px;color:var(--accent);font-weight:700;font-size:13px;text-decoration:none;transition:all .18s}.client-links a:hover{border-color:var(--accent);background:var(--accent-soft);transform:translateY(-1px)}
 .tag{font-size:11.5px;font-weight:700;color:var(--muted);border:1px solid var(--line);padding:5px 9px;border-radius:999px;white-space:nowrap}
 .empty{text-align:center;color:var(--muted);padding:36px 16px;border:1.5px dashed var(--line);border-radius:var(--radius);margin-top:14px}
 .note{color:var(--muted);font-size:12.5px;margin-top:26px;text-align:center}
@@ -159,6 +161,35 @@ textarea:focus,input[type="date"]:focus{border-color:var(--accent);box-shadow:0 
 
 .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,80px);background:var(--text);color:#fff;padding:12px 18px;border-radius:999px;font-size:14px;font-weight:650;z-index:70;transition:transform .3s;box-shadow:var(--shadow-hover);max-width:calc(100vw - 32px);text-align:center;opacity:0;pointer-events:none}
 .toast.show{transform:translate(-50%,0);opacity:1}
+
+/* Como usar */
+.topbar .help-btn{width:auto;margin-left:8px;padding:9px 12px;min-height:38px}
+.first-tip{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--accent-soft);border:1px solid var(--line);border-radius:14px;padding:11px 14px;margin-top:16px;font-size:13.5px;color:var(--muted)}
+.first-tip button{background:none;border:0;color:var(--accent);font-weight:800;padding:4px;min-height:36px}
+.help{display:grid;gap:14px;margin-top:20px;min-width:0}
+.help-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);min-width:0}
+.help-card h2{margin:0 0 8px;font-size:19px;letter-spacing:-.02em}
+.help-card h3{margin:18px 0 6px;font-size:15px}
+.help-card p,.help-card li{color:var(--muted);line-height:1.6;font-size:14.5px;overflow-wrap:anywhere}
+.help-card p{margin:6px 0}
+.help-card ol,.help-card ul{margin:8px 0 0;padding-left:22px}
+.help-card li+li{margin-top:7px}
+.help-card b{color:var(--text)}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin-top:14px}
+.flow-step{flex:1 1 118px;min-width:0;background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center;font-weight:750;font-size:13.5px;line-height:1.35}
+.flow-step small{display:block;color:var(--muted);font-weight:550;margin-top:5px;line-height:1.45}
+.flow-arrow{align-self:center;color:var(--accent);font-weight:900;flex:none}
+.exits{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;margin-top:12px}
+@media(min-width:700px){.exits{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.exit{border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--bg);min-width:0}
+.exit b{display:block;margin-bottom:4px}.exit span{color:var(--muted);font-size:13.5px;line-height:1.5}
+.status-guide{display:grid;gap:0;margin-top:8px}
+.status-guide div{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;padding:11px 0;border-top:1px solid var(--line)}
+@media(min-width:700px){.status-guide div{grid-template-columns:190px minmax(0,1fr);gap:14px}}
+.status-guide span{color:var(--muted);font-size:14px;line-height:1.55}
+.warn-box{background:var(--warn-soft);border:1px solid var(--line);border-radius:14px;padding:13px 15px;margin-top:12px}
+.warn-box p{margin:0}
+@media(max-width:520px){.flow{flex-direction:column}.flow-arrow{transform:rotate(90deg)}.help-card{padding:17px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -178,7 +209,8 @@ textarea:focus,input[type="date"]:focus{border-color:var(--accent);box-shadow:0 
   <aside class="sidebar">
     <div class="logo"><span class="logo-mark">⌂</span><span>Loja Própria<br>Online</span></div>
     <nav class="nav" aria-label="CRM">
-      <a href="#" class="active">▦&nbsp; Fila do dia</a>
+      <a href="#" class="active" id="navQueue">▦&nbsp; Fila do dia</a>
+      <a href="#" id="navHelp">?&nbsp; Como usar</a>
       <a href="#" id="navSheet" target="_blank" rel="noopener">◎&nbsp; Planilha de leads</a>
     </nav>
     <div class="side-foot">
@@ -193,9 +225,10 @@ textarea:focus,input[type="date"]:focus{border-color:var(--accent);box-shadow:0 
   <main>
     <div class="topbar">
       <div class="logo"><span class="logo-mark">⌂</span>Loja Própria Online</div>
-      <div class="avatar" aria-hidden="true">T</div><button class="btn logout-btn" id="logoutBtnMobile">Sair</button>
+      <div class="avatar" aria-hidden="true">T</div><button class="btn help-btn" id="helpBtnMobile">Como usar</button><button class="btn logout-btn" id="logoutBtnMobile">Sair</button>
     </div>
 
+    <div id="queueView">
     <div class="head-row">
       <div>
         <h1>Fila de contato</h1>
@@ -203,6 +236,7 @@ textarea:focus,input[type="date"]:focus{border-color:var(--accent);box-shadow:0 
       </div>
     </div>
 
+    <div class="first-tip" id="firstTip"><span>Primeira vez aqui?</span><button type="button" data-open-help>Abra “Como usar”</button><span>— leva 2 minutos e mostra o fluxo inteiro.</span></div>
     <section id="app">
       <div class="kpis" id="stats" aria-label="Indicadores"></div>
       <div class="filters">
@@ -212,6 +246,93 @@ textarea:focus,input[type="date"]:focus{border-color:var(--accent);box-shadow:0 
       </div>
       <div id="list"></div>
       <p class="note" id="modeNote"></p>
+    </section>
+
+    </div>
+
+    <section id="helpView" class="help hidden" aria-label="Como usar o CRM">
+      <div class="head-row">
+        <div>
+          <h1>Como usar</h1>
+          <p class="lede">Pense no CRM como uma fila de trabalho: cada negócio entra, você conversa, marca o que aconteceu e sempre deixa o próximo passo anotado.</p>
+        </div>
+        <button class="btn btn-primary" type="button" data-back-queue>Voltar para a fila</button>
+      </div>
+
+      <article class="help-card">
+        <h2>O fluxo do cliente</h2>
+        <p>Leia da esquerda para a direita. Nem todo mundo avança — e tudo bem. O importante é saber <b>em que ponto cada negócio está</b>.</p>
+        <div class="flow" aria-label="Etapas do cliente">
+          <div class="flow-step">Na fila<small>negócio escolhido para abordar</small></div><span class="flow-arrow">→</span>
+          <div class="flow-step">Enviado<small>você mandou a mensagem</small></div><span class="flow-arrow">→</span>
+          <div class="flow-step">Respondeu / conversa<small>houve troca de mensagens</small></div><span class="flow-arrow">→</span>
+          <div class="flow-step">Reunião / consultoria R$ 50<small>conversa marcada ou paga</small></div><span class="flow-arrow">→</span>
+          <div class="flow-step">Implantação<small>montar o canal próprio</small></div><span class="flow-arrow">→</span>
+          <div class="flow-step">Cliente R$ 197/mês<small>acompanhamento mensal</small></div>
+        </div>
+        <h3>Saídas do fluxo</h3>
+        <div class="exits">
+          <div class="exit"><b>Sem interesse</b><span>A pessoa disse não. Agradeça, marque e não insista.</span></div>
+          <div class="exit"><b>Sem resposta</b><span>Continue como “Enviado”, anote a data e faça o follow-up combinado.</span></div>
+          <div class="exit"><b>Confirmar depois</b><span>Pediu outro dia ou falta confirmar algo. Anote o quê e a data do próximo passo.</span></div>
+        </div>
+        <p>Nesta primeira versão, os botões vão até <b>Consultoria paga R$ 50</b>. Se avançar para implantação ou cliente mensal, registre em Observações e Interação até criarmos essas etapas no CRM.</p>
+      </article>
+
+      <article class="help-card">
+        <h2>Passo a passo no dia de contato</h2>
+        <ol>
+          <li><b>Abra a fila do dia.</b> Trabalhe só nos contatos da data, fora do horário de pico. São 5 por dia.</li>
+          <li><b>Abra um lead</b> em “Detalhes”. Não envie direto pelo card na primeira vez.</li>
+          <li><b>Confira os links do cliente:</b> iFood, site próprio, Instagram, Google Maps/perfil e outros links. Leia também “Confirmar antes de enviar”.</li>
+          <li><b>Leia a dor observável e a mensagem pronta.</b> Ajuste se algo estiver errado ou não combinar com o negócio.</li>
+          <li><b>Abra o WhatsApp pelo botão</b> e envie você mesmo, um por um. O CRM não dispara mensagens sozinho.</li>
+          <li><b>Volte ao CRM e marque o resultado.</b> Só marque “Enviado” depois que a mensagem realmente saiu.</li>
+          <li><b>Anote resposta, objeção e próxima ação.</b> Exemplo: “dono pediu sexta; chamar 10/01 às 15h”. Salve a observação/interação.</li>
+        </ol>
+      </article>
+
+      <article class="help-card">
+        <h2>O que significa cada status e botão</h2>
+        <div class="status-guide">
+          <div><b>Aguardando aprovação</b><span>Lead na fila, ainda não enviado. É o ponto de partida.</span></div>
+          <div><b>Marcar enviado</b><span>Use logo depois de enviar a primeira mensagem no WhatsApp.</span></div>
+          <div><b>Respondeu</b><span>A pessoa respondeu qualquer coisa, mesmo que seja só uma pergunta curta.</span></div>
+          <div><b>Virou conversa</b><span>Houve troca real sobre o problema, a demonstração, preço ou próximos passos.</span></div>
+          <div><b>Consultoria paga R$ 50</b><span>Use somente quando o pagamento da consultoria estiver confirmado.</span></div>
+          <div><b>Sem interesse</b><span>A pessoa recusou. Registre o motivo, se ela disser.</span></div>
+          <div><b>Não contatar</b><span>Pediu para parar ou não quer mais contato. Não aborde de novo.</span></div>
+          <div><b>Observações</b><span>Resumo rápido do lead: quem decide, objeção, promessa feita e próximo passo.</span></div>
+          <div><b>Registrar interação / follow-up</b><span>O que aconteceu hoje e, se houver, a data para voltar a falar.</span></div>
+        </div>
+      </article>
+
+      <article class="help-card">
+        <h2>Como ler os números do topo</h2>
+        <ul>
+          <li><b>Na fila:</b> quantos negócios entraram no teste.</li>
+          <li><b>Enviados:</b> quantos já receberam a primeira mensagem.</li>
+          <li><b>Conversas / 5:</b> quantas viraram conversa de verdade. Meta: 5.</li>
+          <li><b>Consultoria R$ 50 / 1:</b> quantas consultorias foram pagas. Meta: 1.</li>
+        </ul>
+        <p>A meta do teste é simples: <b>20 contatos → 5 conversas → 1 consultoria paga</b>. Não precisa “vencer” todo dia; precisa registrar certo para sabermos onde o fluxo trava.</p>
+        <div class="warn-box">
+          <p><b>Não faça:</b> não dispare para todos de uma vez; não marque “Enviado” antes de enviar; não invente que tem iFood, site ou Instagram quando estiver “não confirmado”.</p>
+        </div>
+      </article>
+
+      <article class="help-card">
+        <h2>Perguntas rápidas</h2>
+        <h3>Preciso logar toda vez?</h3>
+        <p>Depois da primeira autorização, o CRM tenta reconectar sozinho enquanto sua sessão do Google estiver ativa. Se pedir login de novo, entre com a mesma conta dona da planilha.</p>
+        <h3>O botão do WhatsApp abre onde?</h3>
+        <p>Ele tenta abrir o aplicativo do WhatsApp já com a mensagem pronta. Se não abrir, use o link discreto “não abriu? abrir no navegador” dentro dos detalhes.</p>
+        <h3>Onde ficam os dados?</h3>
+        <p>Na planilha privada do Google Sheets. O site do CRM só mostra e grava nela depois do seu login; quem não tem acesso à planilha não vê os leads.</p>
+        <h3>Link vazio ou “não confirmado” é erro?</h3>
+        <p>Não. Significa que ainda não foi confirmado em fonte pública. Confira antes do contato e não afirme na mensagem o que você não viu.</p>
+        <button class="btn btn-primary" type="button" data-back-queue style="margin-top:16px">Entendi, voltar para a fila</button>
+      </article>
     </section>
   </main>
 </div>
@@ -250,10 +371,14 @@ function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("sh
 function esc(s){ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 function fmtDate(d){ if(!d) return "Sem data"; const p=d.split("-"); return p.length===3?`${p[2]}/${p[1]}/${p[0]}`:d; }
 function initials(name){ return String(name||"?").split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase() || "?"; }
+function ifoodTag(v){ if(v==="sim")return '<span class="tag tag-ifood-sim">iFood: sim</span>'; if(v==="nao")return '<span class="tag tag-ifood-nao">iFood: não</span>'; return '<span class="tag">iFood: não confirmado</span>'; }
+function clientLinks(c,lead){ const L={temIfood:c[C.temIfood]||lead.temIfood,linkIfood:c[C.linkIfood]||lead.linkIfood,siteProprio:c[C.siteProprio]||lead.siteProprio,linkInstagram:c[C.linkInstagram]||lead.linkInstagram,linkMaps:c[C.linkMaps]||lead.linkMaps,outrosLinks:c[C.outrosLinks]||lead.outrosLinks};
+ const items=[["Loja no iFood",L.linkIfood],["Site próprio",L.siteProprio],["Instagram",L.linkInstagram],["Google Maps / perfil",L.linkMaps],["Outro link público",L.outrosLinks]].filter(([,u])=>/^https?:\/\//i.test(u||""));
+ return `<div class="section"><h4>Links do cliente (analisar antes do contato)</h4><div style="margin-bottom:10px">${ifoodTag(L.temIfood)}</div>${items.length?`<div class="client-links">${items.map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${t} ↗</a>`).join("")}</div>`:'<p>Nenhum link registrado ainda — confirmar iFood, site, Instagram e Google antes de enviar.</p>'}</div>`; }
 function pill(st){ return `<span class="pill ${PILL_CLASS[st]||"pill-queue"}">${esc(STATUS_LABEL[st]||st||"sem status")}</span>`; }
 
 // Colunas da aba "Fila de contato" (0-based)
-const C = {data:0,janela:1,ordem:2,variante:3,negocio:4,cidade:5,score:6,dor:7,confirmar:8,mensagem:9,link:10,status:11,fup2:12,fup5:13,respondeu:14,conversa:15,consultoria:16,obs:17,dataEnvio:18};
+const C = {data:0,janela:1,ordem:2,variante:3,negocio:4,cidade:5,score:6,dor:7,confirmar:8,mensagem:9,link:10,status:11,fup2:12,fup5:13,respondeu:14,conversa:15,consultoria:16,obs:17,dataEnvio:18,temIfood:19,linkIfood:20,siteProprio:21,linkInstagram:22,linkMaps:23,outrosLinks:24};
 
 function whatsappPhone(c){
   const raw=String(c[C.link]||"");
@@ -298,7 +423,7 @@ function render(){
         </div>
         <p class="pain">${esc(c[C.dor]||"")}</p>
         <div class="card-foot">
-          ${pill(c[C.status])}<span class="tag">Variante ${esc(c[C.variante])}</span><span class="spacer"></span>
+          ${pill(c[C.status])}${ifoodTag(c[C.temIfood])}<span class="tag">Variante ${esc(c[C.variante])}</span><span class="spacer"></span>
           <button class="link-btn" data-open="${row}">Detalhes</button>
           <a class="btn btn-wa" href="${esc(whatsappAppLink(c))}">WhatsApp</a>
         </div>
@@ -324,6 +449,19 @@ function render(){
     ? "Modo demonstração: negócios fictícios, nada é gravado."
     : "Alterações gravam direto na planilha privada do Google Sheets.";
 }
+
+function showHelp(){
+  $("#queueView").classList.add("hidden"); $("#helpView").classList.remove("hidden");
+  $("#navQueue")?.classList.remove("active"); $("#navHelp")?.classList.add("active");
+  try{ localStorage.setItem("crm_como_usar_visto","1"); }catch(e){}
+  $("#firstTip")?.classList.add("hidden");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function showQueue(){
+  $("#helpView").classList.add("hidden"); $("#queueView").classList.remove("hidden");
+  $("#navHelp")?.classList.remove("active"); $("#navQueue")?.classList.add("active");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
 function fillFilters(){
   const sts=[...new Set(fila.map(({cells:c})=>c[C.status]).filter(Boolean))];
   const cts=[...new Set(fila.map(({cells:c})=>c[C.cidade]).filter(Boolean))].sort();
@@ -340,6 +478,7 @@ function openDetail(row){
       <div class="meta">${esc(c[C.cidade])} · ${esc(fmtDate(c[C.data]))} · ${esc(c[C.janela]||"")} · score ${esc(c[C.score])} · variante ${esc(c[C.variante])}</div></div>
     </div>
     <div style="margin-top:14px">${pill(c[C.status])}</div>
+    ${clientLinks(c,lead)}
     <div class="section"><h4>Dor observável</h4><p>${esc(c[C.dor]||"—")}</p></div>
     ${lead.evidencia?`<div class="section"><h4>Evidência pública</h4><p>${esc(lead.evidencia)}</p></div>`:""}
     ${lead.obs?`<div class="section"><h4>Observação da análise</h4><p>${esc(lead.obs)}</p></div>`:""}
@@ -423,17 +562,17 @@ async function saveInter(it){
 }
 async function loadData(){
   const [f,l]=await Promise.all([
-    sheetsFetch(`/values/${encodeURIComponent("'Fila de contato'!A1:S1000")}`),
-    sheetsFetch(`/values/${encodeURIComponent("Leads!A1:U1000")}`)]);
+    sheetsFetch(`/values/${encodeURIComponent("'Fila de contato'!A1:Y1000")}`),
+    sheetsFetch(`/values/${encodeURIComponent("Leads!A1:AA1000")}`)]);
   fila=rowsToFila(f.values||[]);
-  (l.values||[]).slice(1).forEach(r=>{ leadsByName[(r[0]||"").toLowerCase()]={evidencia:r[9]||"",obs:r[10]||""}; });
+  (l.values||[]).slice(1).forEach(r=>{ leadsByName[(r[0]||"").toLowerCase()]={evidencia:r[9]||"",obs:r[10]||"",temIfood:r[21]||"",linkIfood:r[22]||"",siteProprio:r[23]||"",linkInstagram:r[24]||"",linkMaps:r[25]||"",outrosLinks:r[26]||""}; });
   fillFilters(); render();
 }
 function demoData(){
   demoMode=true;
   const mk=(data,neg,cid,score,dor,st)=>[data,"10h–11h30 ou 15h–17h30",1,"A",neg,cid,score,dor,"funcionamento + Instagram/iFood + decisor",
     "Oi, sou o Thiago. Vi o movimento de vocês e montei uma demonstração de cardápio próprio com pedido direto no WhatsApp. Topa 45 min por R$ 50 para mapear um canal próprio, sem sair do que já funciona?",
-    "whatsapp://send?phone=5500000000000",st,"","","","","","",""];
+    "whatsapp://send?phone=5500000000000",st,"","","","","","","","nao_confirmado","","","","",""];
   fila=rowsToFila([[], mk("2027-01-04","Pizzaria Exemplo","Teresópolis/RJ",8,"Site público é o cardápio do marketplace","aguardando_aprovacao_thiago"),
     mk("2027-01-04","Burger Modelo","Petrópolis/RJ",7,"Vitrine só no Instagram, sem cardápio próprio","aguardando_aprovacao_thiago"),
     mk("2027-01-05","Marmitas da Praça (fictício)","Nova Friburgo/RJ",7,"Pedidos por inbox e telefone","enviado")]);
@@ -518,6 +657,12 @@ function init(){
   $("#navSheet").href=CFG.SHEET_URL||"#";
   $("#logoutBtn").addEventListener("click",logout);
   $("#logoutBtnMobile").addEventListener("click",logout);
+  $("#navQueue").addEventListener("click",e=>{e.preventDefault();showQueue();});
+  $("#navHelp").addEventListener("click",e=>{e.preventDefault();showHelp();});
+  $("#helpBtnMobile").addEventListener("click",showHelp);
+  document.querySelectorAll("[data-open-help]").forEach(el=>el.addEventListener("click",showHelp));
+  document.querySelectorAll("[data-back-queue]").forEach(el=>el.addEventListener("click",showQueue));
+  try{ if(localStorage.getItem("crm_como_usar_visto")==="1") $("#firstTip").classList.add("hidden"); }catch(e){}
   if(DEMO){ demoData(); return; } // demo só explícita via ?demo=1, dados fictícios
   const configured = CFG.GOOGLE_CLIENT_ID && !CFG.GOOGLE_CLIENT_ID.startsWith("COLE_AQUI");
   if(!configured){
