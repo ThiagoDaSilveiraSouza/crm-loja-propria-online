@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRM — Loja Própria Online</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+:root{--bg:#171310;--card:#241e19;--border:#3a3028;--cream:#fff7ea;--muted:#d8c7b0;--mustard:#f2b705;--butter:#ffe8b3;--tomato:#ffb59e;--ok:#9fd6a4}
+*{box-sizing:border-box}
+body{margin:0;overflow-x:hidden;background:var(--bg);color:var(--cream);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--border);padding:14px 16px;z-index:5}
+h1{font-size:19px;margin:0}
+h1 span{color:var(--mustard)}
+.sub{color:var(--muted);font-size:13px;margin-top:2px}
+main{max-width:860px;margin:0 auto;padding:14px 14px 90px}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--cream);padding:10px 14px;min-height:44px}
+button.primary{background:var(--mustard);color:#171310;border-color:var(--mustard);font-weight:700}
+button:active{transform:scale(.98)}
+input,select,textarea{font:inherit;background:var(--card);color:var(--cream);border:1px solid var(--border);border-radius:10px;padding:10px;min-height:44px;width:100%}
+.filters{display:grid;grid-template-columns:1fr;gap:8px;margin:12px 0}
+@media(min-width:640px){.filters{grid-template-columns:2fr 1fr 1fr}}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:8px 12px;font-size:13px}
+.stat b{color:var(--mustard);font-size:16px}
+.day{margin:18px 0 8px;color:var(--butter);font-weight:700}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin:0 0 10px;width:100%;text-align:left;display:block}
+.card h3{margin:0 0 4px;font-size:16px}
+.meta{color:var(--muted);font-size:13px}
+.badge{display:inline-block;border:1px solid var(--border);border-radius:999px;padding:2px 9px;font-size:12px;margin:6px 6px 0 0;color:var(--butter)}
+.badge.score{color:#171310;background:var(--mustard);font-weight:700;border-color:var(--mustard)}
+.badge.done{color:var(--ok)}
+.badge.stop{color:var(--tomato)}
+#setup,#loginBox{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;margin-top:16px}
+#setup code{background:#171310;padding:2px 6px;border-radius:6px;word-break:break-all}
+ol{padding-left:20px;line-height:1.55}
+.hidden{display:none!important}
+#detail{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:10;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);border-top:2px solid var(--mustard);border-radius:18px 18px 0 0;max-height:92vh;overflow:auto;width:100%;max-width:860px;padding:18px 16px 30px}
+@media(min-width:640px){#detail{align-items:center}.sheet{border-radius:18px;border:1px solid var(--border)}}
+.sheet h2{margin:0 34px 4px 0;font-size:20px}
+.close{position:absolute}
+.label{color:var(--mustard);font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin:16px 0 4px}
+.msg{overflow-wrap:anywhere;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;white-space:pre-wrap;line-height:1.5;font-size:15px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.actions .wide{grid-column:1/-1}
+a.wa{display:flex;align-items:center;justify-content:center;background:#1faa55;color:#fff;font-weight:700;border-radius:10px;min-height:48px;text-decoration:none;padding:10px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;background:var(--mustard);color:#171310;font-weight:700;padding:11px 18px;border-radius:999px;z-index:20;max-width:92vw;text-align:center}
+.err{color:var(--tomato)}
+.small{font-size:13px;color:var(--muted);line-height:1.5}
+</style>
+</head>
+<body>
+<header>
+  <h1>CRM <span>Loja Própria Online</span></h1>
+  <div class="sub">Fila de contatos · você revisa e envia um a um · nada é disparado automaticamente</div>
+</header>
+<main>
+  <section id="setup" class="hidden">
+    <h2>Falta um passo para ativar o login</h2>
+    <p class="small">A planilha privada já existe e a tela está pronta. Para o login com sua conta Google funcionar, é preciso criar um <b>OAuth Client ID</b> no seu Google Cloud (ele é público, não é senha) e colar em <code>config.js</code>.</p>
+    <ol class="small">
+      <li>Abra <b>console.cloud.google.com</b> com sua conta e crie/escolha um projeto.</li>
+      <li>Ative a <b>Google Sheets API</b>.</li>
+      <li>Em <b>APIs e serviços → Credenciais</b>, crie <b>ID do cliente OAuth → Aplicativo da Web</b>.</li>
+      <li>Em <b>Origens JavaScript autorizadas</b>, adicione a origem desta página (ex.: <code>https://thiagodasilveirasouza.github.io</code>).</li>
+      <li>Cole o Client ID gerado em <code>config.js</code> e publique de novo. Não envie nenhum segredo pelo chat.</li>
+    </ol>
+    <p><button class="primary" id="demoBtn">Ver a tela em modo demonstração</button></p>
+    <p class="small">A demonstração usa negócios fictícios e não grava nada.</p>
+  </section>
+
+  <section id="loginBox" class="hidden">
+    <h2>Entrar</h2>
+    <p class="small">Entre com a conta Google dona da planilha. Só quem tem acesso à planilha consegue ver e alterar os leads.</p>
+    <p><button class="primary" id="loginBtn">Entrar com Google</button>
+    <button id="demoBtn2">Demonstração</button></p>
+    <p class="small"><a id="sheetLink" href="#" target="_blank" rel="noopener" style="color:var(--butter)">Abrir a planilha no Google Sheets</a></p>
+  </section>
+
+  <section id="app" class="hidden">
+    <div class="stats" id="stats"></div>
+    <div class="filters">
+      <input id="q" type="search" placeholder="Buscar negócio ou cidade…" aria-label="Buscar">
+      <select id="fStatus" aria-label="Filtrar por status"><option value="">Todos os status</option></select>
+      <select id="fCity" aria-label="Filtrar por cidade"><option value="">Todas as cidades</option></select>
+    </div>
+    <div id="list"></div>
+    <p class="small" id="modeNote"></p>
+  </section>
+</main>
+
+<div id="detail" class="hidden" role="dialog" aria-modal="true">
+  <div class="sheet" id="sheetBox"></div>
+</div>
+<div id="toast" class="hidden"></div>
+
+<script src="config.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script>
+"use strict";
+const CFG = window.CRM_CONFIG || {};
+const DEMO = new URLSearchParams(location.search).get("demo") === "1";
+let token = null, fila = [], leadsByName = {}, demoMode = DEMO;
+
+const STATUS_LABEL = {
+  aguardando_aprovacao_thiago:"Aguardando aprovação", confirmado_para_envio:"Confirmado p/ envio",
+  enviado:"Enviado", respondeu:"Respondeu", conversa:"Conversa",
+  consultoria_agendada:"Consultoria agendada", consultoria_paga:"Consultoria paga",
+  sem_interesse:"Sem interesse", nao_contatar:"Não contatar", levantado:"Levantado", qualificado:"Qualificado"
+};
+const $ = s => document.querySelector(s);
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.remove("hidden"); setTimeout(()=>t.classList.add("hidden"),3200); }
+function esc(s){ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function fmtDate(d){ if(!d) return "Sem data"; const p=d.split("-"); return p.length===3?`${p[2]}/${p[1]}/${p[0]}`:d; }
+
+// Colunas da aba "Fila de contato" (0-based)
+const C = {data:0,janela:1,ordem:2,variante:3,negocio:4,cidade:5,score:6,dor:7,confirmar:8,mensagem:9,link:10,status:11,fup2:12,fup5:13,respondeu:14,conversa:15,consultoria:16,obs:17,dataEnvio:18};
+
+function rowsToFila(values){
+  return values.slice(1).map((r,i)=>({row:i+2, cells:r}));
+}
+function render(){
+  const q=$("#q").value.trim().toLowerCase(), fs=$("#fStatus").value, fc=$("#fCity").value;
+  const items=fila.filter(({cells:c})=>
+    (!q || (c[C.negocio]+" "+c[C.cidade]).toLowerCase().includes(q)) &&
+    (!fs || c[C.status]===fs) && (!fc || c[C.cidade]===fc));
+  const byDay={};
+  items.forEach(it=>{ (byDay[it.cells[C.data]||""] ||= []).push(it); });
+  let html="";
+  Object.keys(byDay).sort().forEach(day=>{
+    html+=`<div class="day">${esc(fmtDate(day))} · ${byDay[day].length} contato(s)</div>`;
+    byDay[day].forEach(({row,cells:c})=>{
+      const st=c[C.status]||"";
+      const cls = st==="nao_contatar"||st==="sem_interesse" ? "stop" : (["enviado","respondeu","conversa","consultoria_paga"].includes(st)?"done":"");
+      html+=`<button class="card" data-row="${row}">
+        <h3>${esc(c[C.negocio])}</h3>
+        <div class="meta">${esc(c[C.cidade])} · ${esc(c[C.janela]||"")}</div>
+        <span class="badge score">score ${esc(c[C.score])}</span>
+        <span class="badge">variante ${esc(c[C.variante])}</span>
+        <span class="badge ${cls}">${esc(STATUS_LABEL[st]||st||"sem status")}</span>
+        <div class="meta" style="margin-top:8px">${esc(c[C.dor]||"")}</div>
+      </button>`;
+    });
+  });
+  $("#list").innerHTML = html || '<p class="small">Nenhum contato com esse filtro.</p>';
+  document.querySelectorAll(".card").forEach(el=>el.addEventListener("click",()=>openDetail(+el.dataset.row)));
+  const count=s=>fila.filter(({cells:c})=>c[C.status]===s).length;
+  $("#stats").innerHTML =
+    `<span class="stat"><b>${fila.length}</b> na fila</span>
+     <span class="stat"><b>${count("enviado")+count("respondeu")+count("conversa")+count("consultoria_paga")}</b> enviados</span>
+     <span class="stat"><b>${fila.filter(({cells:c})=>c[C.conversa]==="sim").length}</b> conversas · meta 5</span>
+     <span class="stat"><b>${fila.filter(({cells:c})=>c[C.consultoria]==="sim").length}</b> consultoria paga · meta 1</span>`;
+  $("#modeNote").textContent = demoMode
+    ? "Modo demonstração: negócios fictícios, nada é gravado."
+    : "Alterações gravam direto na planilha privada do Google Sheets.";
+}
+function fillFilters(){
+  const sts=[...new Set(fila.map(({cells:c})=>c[C.status]).filter(Boolean))];
+  const cts=[...new Set(fila.map(({cells:c})=>c[C.cidade]).filter(Boolean))].sort();
+  $("#fStatus").innerHTML='<option value="">Todos os status</option>'+sts.map(s=>`<option value="${esc(s)}">${esc(STATUS_LABEL[s]||s)}</option>`).join("");
+  $("#fCity").innerHTML='<option value="">Todas as cidades</option>'+cts.map(s=>`<option>${esc(s)}</option>`).join("");
+}
+function openDetail(row){
+  const it=fila.find(f=>f.row===row); if(!it) return;
+  const c=it.cells, lead=leadsByName[(c[C.negocio]||"").toLowerCase()]||{};
+  $("#sheetBox").innerHTML=`
+    <button id="closeBtn" style="float:right">Fechar</button>
+    <h2>${esc(c[C.negocio])}</h2>
+    <div class="meta">${esc(c[C.cidade])} · ${esc(fmtDate(c[C.data]))} · ${esc(c[C.janela]||"")} · score ${esc(c[C.score])} · variante ${esc(c[C.variante])}</div>
+    <div class="label">Dor observável</div><div>${esc(c[C.dor]||"—")}</div>
+    ${lead.evidencia?`<div class="label">Evidência pública</div><div>${esc(lead.evidencia)}</div>`:""}
+    ${lead.obs?`<div class="label">Observação da análise</div><div>${esc(lead.obs)}</div>`:""}
+    <div class="label">Confirmar antes de enviar</div><div>${esc(c[C.confirmar]||"—")}</div>
+    <div class="label">Mensagem pronta (revise antes)</div>
+    <div class="msg" id="msgText">${esc(c[C.mensagem]||"")}</div>
+    <div class="actions">
+      <a class="wa wide" href="${esc(c[C.link]||"#")}" target="_blank" rel="noopener">Abrir WhatsApp com a mensagem</a>
+      <button data-act="enviado">Marcar enviado</button>
+      <button data-act="respondeu">Respondeu</button>
+      <button data-act="conversa">Virou conversa</button>
+      <button data-act="consultoria_paga">Consultoria paga R$ 50</button>
+      <button data-act="sem_interesse">Sem interesse</button>
+      <button data-act="nao_contatar">Não contatar</button>
+    </div>
+    <div class="label">Observações</div>
+    <textarea id="obs" rows="3" placeholder="Ex.: dono pediu para falar semana que vem">${esc(c[C.obs]||"")}</textarea>
+    <div class="label">Registrar interação / follow-up</div>
+    <textarea id="inter" rows="2" placeholder="Resumo do que aconteceu"></textarea>
+    <div class="actions">
+      <input type="date" id="fup" aria-label="Data do follow-up">
+      <button id="saveInter">Salvar observação e interação</button>
+    </div>
+    <p class="small">Status atual: <b>${esc(STATUS_LABEL[c[C.status]]||c[C.status]||"—")}</b>${c[C.dataEnvio]?` · enviado em ${esc(fmtDate(c[C.dataEnvio]))}`:""}</p>`;
+  $("#detail").classList.remove("hidden");
+  $("#closeBtn").onclick=closeDetail;
+  document.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>setStatus(it,b.dataset.act));
+  $("#saveInter").onclick=()=>saveInter(it);
+}
+function closeDetail(){ $("#detail").classList.add("hidden"); }
+$("#detail").addEventListener("click",e=>{ if(e.target.id==="detail") closeDetail(); });
+
+async function sheetsFetch(path, opts={}){
+  const r=await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${CFG.SPREADSHEET_ID}${path}`,{
+    ...opts, headers:{Authorization:`Bearer ${token}`,"Content-Type":"application/json",...(opts.headers||{})}});
+  if(!r.ok) throw new Error("Sheets respondeu "+r.status);
+  return r.json();
+}
+async function updateCells(range, values){
+  if(demoMode) return;
+  await sheetsFetch(`/values/${encodeURIComponent(range)}?valueInputOption=USER_ENTERED`,
+    {method:"PUT", body:JSON.stringify({values})});
+}
+async function setStatus(it, act){
+  const c=it.cells, today=new Date().toISOString().slice(0,10);
+  try{
+    c[C.status]=act;
+    if(act==="enviado" && !c[C.dataEnvio]) c[C.dataEnvio]=today;
+    if(act==="respondeu") c[C.respondeu]="sim";
+    if(act==="conversa"){ c[C.respondeu]="sim"; c[C.conversa]="sim"; }
+    if(act==="consultoria_paga"){ c[C.respondeu]="sim"; c[C.conversa]="sim"; c[C.consultoria]="sim"; }
+    await updateCells(`'Fila de contato'!L${it.row}:S${it.row}`,
+      [[c[C.status],c[C.fup2]||"",c[C.fup5]||"",c[C.respondeu]||"",c[C.conversa]||"",c[C.consultoria]||"",c[C.obs]||"",c[C.dataEnvio]||""]]);
+    toast(demoMode?"Demonstração: nada gravado.":"Salvo na planilha: "+(STATUS_LABEL[act]||act));
+    render(); openDetail(it.row);
+  }catch(e){ toast("Não consegui gravar. Confira o login e tente de novo."); }
+}
+async function saveInter(it){
+  const c=it.cells, obs=$("#obs").value, inter=$("#inter").value.trim(), fup=$("#fup").value;
+  try{
+    c[C.obs]=obs;
+    await updateCells(`'Fila de contato'!R${it.row}`, [[obs]]);
+    if(inter && !demoMode){
+      await sheetsFetch(`/values/${encodeURIComponent("'Interações'!A:J")}:append?valueInputOption=USER_ENTERED`,
+        {method:"POST", body:JSON.stringify({values:[[new Date().toISOString().slice(0,10),c[C.negocio],c[C.cidade],"WhatsApp","contato",inter,"","",fup,"Thiago"]]})});
+    }
+    toast(demoMode?"Demonstração: nada gravado.":"Observação e interação salvas.");
+    render();
+  }catch(e){ toast("Não consegui gravar. Confira o login e tente de novo."); }
+}
+async function loadData(){
+  const [f,l]=await Promise.all([
+    sheetsFetch(`/values/${encodeURIComponent("'Fila de contato'!A1:S1000")}`),
+    sheetsFetch(`/values/${encodeURIComponent("Leads!A1:U1000")}`)]);
+  fila=rowsToFila(f.values||[]);
+  (l.values||[]).slice(1).forEach(r=>{ leadsByName[(r[0]||"").toLowerCase()]={evidencia:r[9]||"",obs:r[10]||""}; });
+  fillFilters(); render();
+}
+function demoData(){
+  demoMode=true;
+  const mk=(data,neg,cid,score,dor,st)=>[data,"10h–11h30 ou 15h–17h30",1,"A",neg,cid,score,dor,"funcionamento + Instagram/iFood + decisor",
+    "Oi, sou o Thiago. Vi o movimento de vocês e montei uma demonstração de cardápio próprio com pedido direto no WhatsApp. Topa 45 min por R$ 50 para mapear um canal próprio, sem sair do que já funciona?",
+    "https://wa.me/5500000000000",st,"","","","","","",""];
+  fila=rowsToFila([[], mk("2027-01-04","Pizzaria Exemplo","Teresópolis/RJ",8,"Site público é o cardápio do marketplace","aguardando_aprovacao_thiago"),
+    mk("2027-01-04","Burger Modelo","Petrópolis/RJ",7,"Vitrine só no Instagram, sem cardápio próprio","aguardando_aprovacao_thiago"),
+    mk("2027-01-05","Marmitas da Praça (fictício)","Nova Friburgo/RJ",7,"Pedidos por inbox e telefone","enviado")]);
+  leadsByName={"pizzaria exemplo":{evidencia:"Ficha pública fictícia para demonstração.",obs:""}};
+  $("#setup").classList.add("hidden"); $("#loginBox").classList.add("hidden"); $("#app").classList.remove("hidden");
+  fillFilters(); render();
+}
+function init(){
+  ["q","fStatus","fCity"].forEach(id=>$("#"+id).addEventListener("input",render));
+  $("#sheetLink").href=CFG.SHEET_URL||"#";
+  const configured = CFG.GOOGLE_CLIENT_ID && !CFG.GOOGLE_CLIENT_ID.startsWith("COLE_AQUI");
+  if(DEMO){ demoData(); return; }
+  if(!configured){
+    $("#setup").classList.remove("hidden");
+    $("#demoBtn").onclick=demoData;
+    return;
+  }
+  $("#loginBox").classList.remove("hidden");
+  $("#demoBtn2").onclick=demoData;
+  $("#loginBtn").onclick=()=>{
+    if(!window.google?.accounts?.oauth2){ toast("Login do Google ainda carregando. Tente de novo em instantes."); return; }
+    const client=google.accounts.oauth2.initTokenClient({
+      client_id:CFG.GOOGLE_CLIENT_ID,
+      scope:"https://www.googleapis.com/auth/spreadsheets",
+      callback:async resp=>{
+        if(resp.error){ toast("Login não concluído."); return; }
+        token=resp.access_token;
+        try{
+          await loadData();
+          $("#loginBox").classList.add("hidden"); $("#app").classList.remove("hidden");
+          toast("Conectado à planilha.");
+        }catch(e){ toast("Entrei, mas não consegui ler a planilha. Confira se esta conta tem acesso a ela."); }
+      }});
+    client.requestAccessToken();
+  };
+}
+document.addEventListener("DOMContentLoaded",init);
+</script>
+</body>
+</html>
